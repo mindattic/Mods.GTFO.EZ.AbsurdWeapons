@@ -264,3 +264,4 @@ _Nothing recorded yet._
 | G.AWPN-T237 | 2026-11-06 | chore | closed | Bump to v21.0.0 and build the dist zip for the v21 release | — |
 | G.AWPN-T238 | 2026-11-06 | chore | closed | Publish v21.0.0 to Thunderstore | 96e133f |
 | G.AWPN-T239 | 2026-11-06 | feature | closed | /publish: bumps all four GTFO.EZ mods in lockstep, builds each dist zip, publishes to Thunderstore in dependency order, commits and pushes | aea0ac0 |
+| G.AWPN-T240 | 2026-11-10 | chore | closed | Crash recovery: commit the command-catalog sync (.agent/commands/*.md) and regenerated docs/USER_STORIES.md left uncommitted by the session crash | — |
