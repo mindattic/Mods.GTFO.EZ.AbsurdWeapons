@@ -60,6 +60,7 @@ public class Plugin : BasePlugin
         HiveLocks.Bind(Config);
         VictoryBanner.Bind(Config);
         ConfigMigrations.Apply(Config); // after every Bind: stale old defaults move to the new ones
+        HostLevelSettings.Init(Config);
         ClassInjector.RegisterTypeInIl2Cpp<SeekerProjectile>();
         ClassInjector.RegisterTypeInIl2Cpp<BurstFlash>();
         ClassInjector.RegisterTypeInIl2Cpp<TentacleLash>();

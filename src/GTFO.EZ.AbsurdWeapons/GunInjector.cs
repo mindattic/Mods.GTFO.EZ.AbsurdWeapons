@@ -549,6 +549,43 @@ internal static class GunInjector
     // A clone of the archetype the named gear fires with: a pair's shared stat source.
     private static ArchetypeDataBlock StatsFrom(string gearName) => ModelSource(Lookup<PlayerOfflineGearDataBlock>(gearName)).Archetype;
 
+    // G.EZ-T145: the guns' damage, shot delay and magazine size again, from the settings as they
+    // stand now (the host's while HostLevelSettings holds them). Each archetype was built from the same
+    // settings at startup; SetClipSize keeps a full magazine's cost the same share of the reserve.
+    internal static void RefreshStats()
+    {
+        Refresh(PlasmaPistolId, PlasmaDamage, PlasmaShotDelay, PlasmaClipSize);
+        Refresh(PlasmaRifleId, PlasmaDamage, PlasmaShotDelay, PlasmaClipSize);
+        Refresh(HivePistolId, HiveDamage, HiveShotDelay, HiveClipSize);
+        Refresh(HiveRifleId, HiveDamage, HiveShotDelay, HiveClipSize);
+        Refresh(LaserPistolId, LaserDamage, LaserShotDelay, LaserClipSize);
+        Refresh(LaserRifleId, LaserDamage, LaserShotDelay, LaserClipSize);
+        Refresh(RailgunId, RailgunDamage, RailgunShotDelay, RailgunClipSize);
+        Refresh(ChainLightningId, ChainLightningDamage, ChainLightningShotDelay, ChainLightningClipSize);
+        Refresh(TentacleCannonId, TentacleDamage, TentacleShotDelay, TentacleClipSize);
+        Refresh(GrenadePistolId, GrenadeLauncher.BlastDamage, GrenadeLauncher.GunShotDelay, GrenadeLauncher.GunClipSize);
+        Refresh(GrenadeRifleId, GrenadeLauncher.BlastDamage, GrenadeLauncher.GunShotDelay, GrenadeLauncher.GunClipSize);
+        Refresh(RocketLauncherId, RocketLauncher.BlastDamage, RocketLauncher.GunShotDelay, RocketLauncher.GunClipSize);
+        Refresh(ShrinkBeamId, null, ShrinkBeam.GunShotDelay, ShrinkBeam.GunClipSize);
+    }
+
+    private static void Refresh(uint id, ConfigEntry<float>? damage, ConfigEntry<float> shotDelay, ConfigEntry<int> clipSize)
+    {
+        try
+        {
+            if (!AddedCategories.Contains(id)) return;
+            var archetype = GameDataBlockBase<ArchetypeDataBlock>.GetBlock(id);
+            if (archetype == null) return;
+            if (damage != null) archetype.Damage = damage.Value;
+            archetype.ShotDelay = shotDelay.Value;
+            SetClipSize(archetype, clipSize.Value);
+        }
+        catch (Exception e)
+        {
+            Plugin.Logger.LogWarning($"GTFO.EZ.AbsurdWeapons: couldn't refresh the stats of weapon {id}: {e.Message}");
+        }
+    }
+
     // A new magazine size, with the cost of a round scaled to match: a full magazine takes the same
     // share of the slot's reserve as the source gun's did. Left at the source's cost, a gun copied
     // from a 5-round heavy weapon with a 60-100 round magazine spent its whole reserve on one fill.

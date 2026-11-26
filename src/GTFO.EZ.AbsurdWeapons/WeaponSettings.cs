@@ -99,5 +99,9 @@ internal sealed class WeaponSettings
     };
 
     // Picks up edits made to the .cfg while the game is running.
-    internal static void Reload() => config.Reload();
+    // Not while the host's values are held: a reload would put the .cfg's back.
+    internal static void Reload()
+    {
+        if (!HostLevelSettings.Active) config.Reload();
+    }
 }
