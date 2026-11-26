@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using BepInEx.Configuration;
 using GameData;
 using HarmonyLib;
@@ -69,15 +70,57 @@ internal static class MeleeInjector
 
             var archetype = GameDataBlockBase<MeleeArchetypeDataBlock>.GetBlock(id);
             if (archetype == null) return;
+            Baselines[id] = new Baseline(archetype);
             ApplyOverrides(archetype, settings);
-            var light = SwordTempo.SpeedFor(id);
-            var charged = SwordTempo.ChargedSpeedFor(id);
-            if (light != 1f || charged != 1f) WithTempo(archetype, id, light, charged);
-            SwordTempo.Baked(id, light, charged); // only once the timings really are at this pace
+            ApplyTempo(archetype, id, Baselines[id].AnimationSet);
         }
         catch (Exception e)
         {
             Plugin.Logger.LogError($"GTFO.EZ.AbsurdWeapons failed to add the {name}: {e}");
+        }
+    }
+
+    // The built-in numbers each weapon's archetype started with (after GTFO.EZ's tuning, before any
+    // override), so a host's overrides can be applied over them and later reverted.
+    private sealed record Baseline(MeleeArchetypeDataBlock Archetype, float Reach, float LightAttackDamage, float ChargedAttackDamage,
+        float LightStaggerMulti, float ChargedStaggerMulti, float ChargedEnvironmentMulti, float AttackSphereRadius, float ChargeSpeedMulti, uint AnimationSet)
+    {
+        internal Baseline(MeleeArchetypeDataBlock a) : this(a, a.CameraDamageRayLength, a.LightAttackDamage, a.ChargedAttackDamage,
+            a.LightStaggerMulti, a.ChargedStaggerMulti, a.ChargedEnvironmentMulti, a.AttackSphereRadius, a.PlayerRunSpeedMultiWhileCharging, a.MeleeAnimationSet) { }
+
+        internal void Restore()
+        {
+            Archetype.CameraDamageRayLength = Reach;
+            Archetype.LightAttackDamage = LightAttackDamage;
+            Archetype.ChargedAttackDamage = ChargedAttackDamage;
+            Archetype.LightStaggerMulti = LightStaggerMulti;
+            Archetype.ChargedStaggerMulti = ChargedStaggerMulti;
+            Archetype.ChargedEnvironmentMulti = ChargedEnvironmentMulti;
+            Archetype.AttackSphereRadius = AttackSphereRadius;
+            Archetype.PlayerRunSpeedMultiWhileCharging = ChargeSpeedMulti;
+        }
+    }
+
+    private static readonly Dictionary<uint, Baseline> Baselines = new();
+
+    // G.EZ-T146: the melee numbers again from the settings as they stand now (the host's while
+    // HostLevelSettings holds them): the built-in values back, then the overrides and attack speeds over them.
+    internal static void RefreshStats()
+    {
+        foreach (var (id, baseline) in Baselines)
+        {
+            try
+            {
+                var settings = WeaponSettings.ForCategory(id);
+                if (settings == null) continue;
+                baseline.Restore();
+                ApplyOverrides(baseline.Archetype, settings);
+                ApplyTempo(baseline.Archetype, id, baseline.AnimationSet);
+            }
+            catch (Exception e)
+            {
+                Plugin.Logger.LogWarning($"GTFO.EZ.AbsurdWeapons: couldn't refresh the melee stats of weapon {id}: {e.Message}");
+            }
         }
     }
 
@@ -172,32 +215,46 @@ internal static class MeleeInjector
     // attacks' timings - hit, damage window, combo, length - divided by `light`, and the charged
     // swing's release and hit divided by `charged` (not the charge-up, which the full-charge checks
     // time). SwordTempo speeds the animation itself up to match.
-    private static void WithTempo(MeleeArchetypeDataBlock archetype, uint id, float light, float charged)
+    // Called again by RefreshStats: the weapon's own set is then rebuilt in place from the source set.
+    private static void ApplyTempo(MeleeArchetypeDataBlock archetype, uint id, uint sourceSetId)
     {
-        var source = GameDataBlockBase<MeleeAnimationSetDataBlock>.GetBlock(archetype.MeleeAnimationSet)
-            ?? throw new InvalidOperationException($"melee animation set {archetype.MeleeAnimationSet} wasn't found");
-        if (GameDataBlockBase<MeleeAnimationSetDataBlock>.HasBlock(id))
-            throw new InvalidOperationException($"melee animation set id {id} is taken by another mod");
-        var set = Clone(source);
-        set.persistentID = id;
-        set.name = archetype.name + "_Tempo";
-        if (light != 1f)
+        var light = SwordTempo.SpeedFor(id);
+        var charged = SwordTempo.ChargedSpeedFor(id);
+        var own = AddedAnimationSets.Contains(id);
+        if (light != 1f || charged != 1f || own)
         {
-            set.FPAttackMissRight = Faster(set.FPAttackMissRight, light);
-            set.FPAttackMissLeft = Faster(set.FPAttackMissLeft, light);
-            set.FPAttackHitRight = Faster(set.FPAttackHitRight, light);
-            set.FPAttackHitLeft = Faster(set.FPAttackHitLeft, light);
+            var source = GameDataBlockBase<MeleeAnimationSetDataBlock>.GetBlock(sourceSetId)
+                ?? throw new InvalidOperationException($"melee animation set {sourceSetId} wasn't found");
+            MeleeAnimationSetDataBlock set;
+            if (own)
+                set = GameDataBlockBase<MeleeAnimationSetDataBlock>.GetBlock(id);
+            else
+            {
+                if (GameDataBlockBase<MeleeAnimationSetDataBlock>.HasBlock(id))
+                    throw new InvalidOperationException($"melee animation set id {id} is taken by another mod");
+                set = Clone(source);
+                set.persistentID = id;
+                set.name = archetype.name + "_Tempo";
+            }
+            set.FPAttackMissRight = Faster(source.FPAttackMissRight, light);
+            set.FPAttackMissLeft = Faster(source.FPAttackMissLeft, light);
+            set.FPAttackHitRight = Faster(source.FPAttackHitRight, light);
+            set.FPAttackHitLeft = Faster(source.FPAttackHitLeft, light);
+            set.FPAttackChargeUpReleaseLeft = Faster(source.FPAttackChargeUpReleaseLeft, charged);
+            set.FPAttackChargeUpReleaseRight = Faster(source.FPAttackChargeUpReleaseRight, charged);
+            set.FPAttackChargeUpHitLeft = Faster(source.FPAttackChargeUpHitLeft, charged);
+            set.FPAttackChargeUpHitRight = Faster(source.FPAttackChargeUpHitRight, charged);
+            if (!own)
+            {
+                GameDataBlockBase<MeleeAnimationSetDataBlock>.AddBlock(set, -1);
+                AddedAnimationSets.Add(id);
+                archetype.MeleeAnimationSet = id;
+            }
         }
-        if (charged != 1f)
-        {
-            set.FPAttackChargeUpReleaseLeft = Faster(set.FPAttackChargeUpReleaseLeft, charged);
-            set.FPAttackChargeUpReleaseRight = Faster(set.FPAttackChargeUpReleaseRight, charged);
-            set.FPAttackChargeUpHitLeft = Faster(set.FPAttackChargeUpHitLeft, charged);
-            set.FPAttackChargeUpHitRight = Faster(set.FPAttackChargeUpHitRight, charged);
-        }
-        GameDataBlockBase<MeleeAnimationSetDataBlock>.AddBlock(set, -1);
-        archetype.MeleeAnimationSet = id;
+        SwordTempo.Baked(id, light, charged); // only once the timings really are at this pace
     }
+
+    private static readonly HashSet<uint> AddedAnimationSets = new();
 
     private static MeleeAnimationSetDataBlock.MeleeAttackData Faster(MeleeAnimationSetDataBlock.MeleeAttackData data, float speed)
     {

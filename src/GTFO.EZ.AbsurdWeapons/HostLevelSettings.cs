@@ -43,7 +43,7 @@ public static class HostLevelSettings
         var applied = Swap(entry => values.TryGetValue($"{entry.Definition.Section}/{entry.Definition.Key}", out var host) ? host : null);
         Active = true;
         Plugin.Logger.LogInfo($"Level settings: using the host's values for {applied} GTFO.EZ.AbsurdWeapons setting(s).");
-        GunInjector.RefreshStats();
+        RefreshStats();
     }
 
     /// <summary>Back to your own values (left the lobby, or hosting yourself).</summary>
@@ -54,7 +54,13 @@ public static class HostLevelSettings
         Own.Clear();
         Active = false;
         Plugin.Logger.LogInfo("Level settings: back to your own GTFO.EZ.AbsurdWeapons settings.");
+        RefreshStats();
+    }
+
+    private static void RefreshStats()
+    {
         GunInjector.RefreshStats();
+        MeleeInjector.RefreshStats();
     }
 
     // Puts `host(entry)` into each shared numeric or bool entry that has one, and your own value back
