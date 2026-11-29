@@ -1,0 +1,68 @@
+{
+  "$schema": "https://raw.githubusercontent.com/mindattic/MindAttic.Agency/main/shared/brochure/brochure.schema.json",
+  "name": "GTFO.EZ.AbsurdWeapons",
+  "kind": "mod",
+  "tagline": "Eighteen weapons GTFO never had, swappable mid-level.",
+  "summary": "GTFO.EZ.AbsurdWeapons adds a dashing katana, a returning Mjolnir, a stealth dagger and a healing banner, plus plasma, smart, laser, tentacle, rail, lightning, rocket and shrink-ray guns, all built at load time from the game's own data.",
+  "pitchTitle": "The whole arsenal, one drop",
+  "pitch": [
+    "GTFO's gear is grounded and grim. AbsurdWeapons sits eighteen over-the-top weapons alongside it, each marked **(!)** in the loadout screen, without removing a single piece of vanilla kit.",
+    "They borrow from the games that made them famous: Doom's plasma gun, Titanfall's Smart Pistol, Quake's rocket launcher with right-click detonation. Then come the ones nobody asked for: a cannon that summons striker tentacles from the floor, and a beam that shrinks enemies until you can step on them.",
+    "Press **End** and you can swap any slot to its next weapon by pressing its key again, each weapon keeping its own ammo. Press End again and every slot, and your health, goes back to how you dropped in, so a serious run can carry on as if nothing happened.",
+    "No data files are shipped or edited. Every weapon is cloned from the game's own loaded datablocks at startup, so it inherits vanilla balance changes, and every shot, beam, bolt and blast is sent to teammates so everyone sees the same fight."
+  ],
+  "audience": [
+    { "title": "Players who want chaos", "text": "Throw a hammer, ride a katana dash into a horde, or shrink a Big and stomp it." },
+    { "title": "Co-op groups", "text": "Damage goes through the game's own bullet path and effects sync, so host and clients see the same thing." },
+    { "title": "Serious runners who like a break", "text": "The End toggle snapshots your loadout and health, then puts both back when you're done playing around." },
+    { "title": "Tinkerers", "text": "Every weapon has its own `Enabled` switch, and 200+ config settings retune them." }
+  ],
+  "features": [
+    { "title": "Four new melee weapons", "text": "A Katana whose full charge dashes you up to 10 m, a Mjolnir you throw 25 m and back, a 500-damage Warhammer, and a Shadow Dagger that turns you invisible." },
+    { "title": "Plasma and Hive guns", "text": "Doom-style rapid plasma balls, and Titanfall-style smart rounds that curve onto enemies near the crosshair, each as pistol and rifle." },
+    { "title": "Laser and Railgun", "text": "A continuous 70 m laser beam while the trigger is held, and a hitscan slug through every enemy on the line, walls included." },
+    { "title": "Tentacle Cannon", "text": "Striker tentacles lash out of the floor around you and bite whatever they reach." },
+    { "title": "Lightning, grenades and rockets", "text": "Lightning that jumps up to five enemies, bouncing grenade launchers, and a dead-straight rocket you detonate mid-air with right-click." },
+    { "title": "Shrink Beam", "text": "Hold it on an enemy and it shrinks until it gibs. Small ones can be stepped on." },
+    { "title": "Victory Banner", "text": "A tool that plants a flag healing everyone within 8 m. Pick it back up like a sentry." },
+    { "title": "Swap without leaving the level", "text": "Press a slot's key again to move to its next weapon, with a line under the crosshair naming it and per-weapon ammo kept." },
+    { "title": "A clean way back", "text": "**End** toggles Absurd Weapons. Turning it off restores your original gear, ammo and health." }
+  ],
+  "stepsTitle": "How you play with it",
+  "steps": [
+    { "title": "Install it", "text": "Add **GtfoEZAbsurdWeapons** from Thunderstore. Everyone in the lobby needs the same version with the same weapons switched on." },
+    { "title": "Pick from the loadout", "text": "The new weapons sit in the melee, main, special and tool slots, each marked (!)." },
+    { "title": "Press End", "text": "Absurd Weapons switches on for you, your loadout is snapshotted, and teammates see it in their event log." },
+    { "title": "Cycle and fire", "text": "Press 1 to 4 on the slot in hand to cycle, hold a melee charge past 95% for the special moves, and press End again to put it all back." }
+  ],
+  "quickstart": {
+    "title": "Build it from source",
+    "text": "Needs the .NET 6 SDK and BepInExPack_GTFO installed and launched once in a mod-manager profile.",
+    "lang": "powershell",
+    "code": "git clone --recurse-submodules https://github.com/mindattic/Mods.GTFO.EZ.AbsurdWeapons.git\ncd Mods.GTFO.EZ.AbsurdWeapons\n.\\build.ps1 -Profile \"My Profile\""
+  },
+  "screenshots": [
+    { "src": "logo.png", "caption": "Absurd Weapons cover art", "alt": "GTFO prisoners firing a tentacle gun, a laser cannon and curving smart rounds, and swinging a giant spiked hammer" }
+  ],
+  "stack": ["C#", ".NET 6", "BepInEx 6 IL2CPP", "HarmonyX", "GTFO-API", "Thunderstore"],
+  "ecosystem": {
+    "title": "Part of the GTFO.EZ family",
+    "text": "AbsurdWeapons is a GTFO.EZ companion. It compiles in GTFO.EZ.Shared for the shared Insert and Delete keys, on-screen messages and safe network events, works with or without GTFO.EZ, and shares one version number with the other family mods, which release together.",
+    "related": [
+      { "name": "Mods.GTFO.EZ", "text": "The core easy-mode mod" },
+      { "name": "Mods.GTFO.EZ.AbsurdItems", "text": "Halo grenades, stims and artifact buffs" },
+      { "name": "Mods.GTFO.EZ.AbsurdMoves", "text": "Double jump, slides, dodges and bullet time" },
+      { "name": "Mods.GTFO.EZ.Shared", "text": "The code every family mod compiles in" }
+    ]
+  },
+  "status": {
+    "stage": "Released",
+    "headline": "v21 is live on Thunderstore; the arsenal is complete",
+    "text": "Every weapon is confirmed in play, and host weapon settings apply on clients. The team-ready release lets bots fire the beam weapons too, and ships with the family.",
+    "milestone": "Team-ready release: every weapon works for players and bots alike, with the listing and README current."
+  },
+  "callToAction": "Pick something absurd from the loadout",
+  "links": [
+    { "label": "GtfoEZAbsurdWeapons on Thunderstore", "url": "https://thunderstore.io/c/gtfo/p/MindAttic/GtfoEZAbsurdWeapons/" }
+  ]
+}
