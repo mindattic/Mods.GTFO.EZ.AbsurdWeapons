@@ -11,6 +11,11 @@ A GTFO mod that adds eighteen over-the-top weapons, from a dashing katana and a 
 Not yet published on Thunderstore; the package name will be `GtfoEZAbsurdWeapons`. Until then, build
 it yourself (see Quick start) and share the zip from `dist/`.
 
+## Scope
+
+The complete product, every feature built or still to come, is written down in [SPEC.md](SPEC.md), with each
+story tied to its ticket. The current finish line, and what it takes to reach it, is [RELEASE.md](RELEASE.md).
+This mod's current milestone is its last: once it is reached, the product is finished.
 ## Why
 
 - Get weapons GTFO never had - a stealth dagger, a hammer you throw, a rocket you detonate by

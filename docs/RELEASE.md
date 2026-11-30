@@ -29,12 +29,12 @@ A GTFO.EZ companion mod that adds eighteen over-the-top weapons for GTFO players
 | 900 | G.AWPN-T242 Bots use beam weapons | Bots fire the Laser Pistol, Laser Rifle and Shrink Beam | G.AWPN-T243 Host-driven beam firing (990): G.AWPN-T216 |
 | 800 | G.AWPN-T244 Thunderstore release | Current README, fix shipped | G.AWPN-T245 README and publish (890): G.AWPN-T247, G.AWPN-T246 |
 
-G.AWPN-T246 (ship) requires G.AWPN-T216 and G.AWPN-T247.
+G.AWPN-T246 (ship) requires G.AWPN-T216 and G.AWPN-T247. The whole product, built and unbuilt, is in
+[`SPEC.md`](SPEC.md); this milestone is its last.
 
 ## 5. Out of scope (not before this milestone)
-- New weapons or weapon mechanics.
-- Cosmetic per-machine differences (blade length, tentacle pool size; `Mods.GTFO.EZ/docs/LOCAL_ONLY_AUDIT.md` §D).
-- Open-ended bug hunts.
+None: this milestone finishes the product. Ideas rejected for good are in `docs/SPEC.md` §2.2 "Never in the
+product".
 
 ## 6. Current verified state
 - GtfoEZAbsurdWeapons 21.0.0 is live on Thunderstore (API, 2026-11-27).
@@ -46,3 +46,6 @@ G.AWPN-T246 (ship) requires G.AWPN-T216 and G.AWPN-T247.
   reached, 5 of 9 voters answered, consensus 1.0, no dissent.
 - Triage (G.EZ-T147): 4 open → done 2 (T232, T233), duplicate 0, wont-do 1 (T241), kept 1 (T216), new tasks 2
   (T246, T247).
+- 2026-11-30 — MAT-T360 consolidation: 7 open → done 0, superseded 0, wont-do 0, kept 7 (README targets reworded
+  to `docs/overview.md` and `package/README.md`); spec: built 19, active 3, next milestones 0 stories (MS-56 is
+  the finished product).
