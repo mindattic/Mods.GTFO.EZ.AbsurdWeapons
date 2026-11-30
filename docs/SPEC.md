@@ -10,6 +10,8 @@ status: living
 > in the tree. `docs/RELEASE.md` says which part of this the current milestone delivers.
 
 ## 1. Product definition
+In `docs/ECOSYSTEM.md` (the workspace's source), this repo is a product in the Mods family, a GTFO.EZ family member built on Mods.GTFO.EZ.Shared and released with the family by Mods.GTFO.EZ.
+
 GTFO.EZ.AbsurdWeapons is a GTFO.EZ companion mod that adds fourteen absurd weapons and a Victory Banner to GTFO's
 loadout: four melee weapons (Katana, Mjolnir, Warhammer, Shadow Dagger), nine guns (Plasma, Hive, Laser, Tentacle
 Cannon, Grenade, Railgun, Chain Lightning, Rocket Launcher, Shrink Beam) and a healing banner, behind an End toggle
@@ -76,7 +78,7 @@ lobby, and the Thunderstore listing and docs are current. The arsenal is complet
 #### F3.1 Docs match the live listing; the release carries the bot fix — G.AWPN-T245 — MS-56
 - **S3.1.1 Docs current** — G.AWPN-T247 — MS-56
   Acceptance: Given `docs/overview.md` and `package/README.md`, when read, then they link the listing, show the current version and describe HostLevelSettings.
-- **S3.1.2 Family release with the bot beam fix** — G.AWPN-T246 — MS-56 (requires G.AWPN-T216, G.AWPN-T247)
+- **S3.1.2 Family release with the bot beam fix** — G.AWPN-T246 — MS-56 (requires G.AWPN-T216, G.AWPN-T247, G.EZ-T143): confirms the fix is live; the family publishes once, from Mods.GTFO.EZ
   Acceptance: Given the family `/publish` from Mods.GTFO.EZ, when it runs, then the listing shows the new version.
 
 ## 5. Non-functional requirements
@@ -84,6 +86,7 @@ lobby, and the Thunderstore listing and docs are current. The arsenal is complet
 - Every Absurd datablock is registered whatever its Enabled setting, so lobbies stay consistent.
 
 ## 6. Interfaces and dependencies
+- **Platform (per `docs/ECOSYSTEM.md`):** common code: Mods.GTFO.EZ.Shared; shipping: the family release in Mods.GTFO.EZ (G.EZ-T143), published once for every member; the plan: MindAttic.Tickets.
 - **Compiles in:** Mods.GTFO.EZ.Shared. **Receives settings from:** GTFO.EZ (`HostLevelSettings.Set`).
 - **Released by:** the lockstep family `/publish` in Mods.GTFO.EZ.
 
@@ -95,3 +98,4 @@ lobby, and the Thunderstore listing and docs are current. The arsenal is complet
 | Date | Change to scope | Ticket |
 |---|---|---|
 | 2026-11-30 | Specification written from overview, BIBLE, RELEASE, code and ticket history | MAT-T399 |
+| 2026-11-30 | MAT-T462 source-to-sea pass: 1 renamed (G.AWPN-T216), G.AWPN-T246 reworded to confirm the family release instead of publishing separately, 0 buckets dissolved, 1 requires added (cross-repo, on G.EZ-T143), 0 platform re-points | MAT-T474 |

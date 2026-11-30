@@ -270,7 +270,7 @@ _Nothing recorded yet._
 | G.AWPN-T243 | 2026-11-27 | feature | open | Beam drivers run from the bot's own firing on the host and sync to every player | — |
 | G.AWPN-T244 | 2026-11-27 | feature | open | AbsurdWeapons ships current docs and the bot beam fix on Thunderstore | — |
 | G.AWPN-T245 | 2026-11-27 | feature | open | docs/overview.md and package/README.md match the live listing, and the next family release carries the bot beam fix | — |
-| G.AWPN-T246 | 2026-11-27 | chore | open | Once G.AWPN-T216 lands, run the family /publish from Mods.GTFO.EZ so the bot beam fix is live on Thunderstore; confirm the listing shows the new version | — |
+| G.AWPN-T246 | 2026-11-27 | chore | open | Confirm the bot beam fix is live on Thunderstore in the v22 family release (published once, from Mods.GTFO.EZ, by G.EZ-T143) | — |
 | G.AWPN-T247 | 2026-11-27 | docs | open | docs/overview.md and package/README.md: drop the Not-yet-published note, link the Thunderstore listing GtfoEZAbsurdWeapons, update the status badge and version lines to the current release, and note HostLevelSettings (host values in someone elses lobby) | — |
 | G.AWPN-T248 | 2026-11-27 | feature | wont-do | MS-56 check #2 (exists) fails: Thunderstore listing MindAttic/GtfoEZAbsurdWeapons shows the milestone release | portfolio reset: covered by the milestone's own tasks; the check passes when they are done (steward does not re-propose a declined check ticket) |
 | G.AWPN-T249 | 2026-11-29 | feature | closed | Replace the README-rendered GitHub Page with a marketing brochure (.github/brochure.json, shared Agency generator, MAT-T356) | 651a506 |
