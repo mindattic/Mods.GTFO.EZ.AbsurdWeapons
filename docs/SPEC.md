@@ -67,6 +67,17 @@ lobby, and the Thunderstore listing and docs are current. The arsenal is complet
 - **S1.4.1 Teammates use the shooter's values** — G.AWPN-T235 — built. Evidence: 454b4fd.
 - **S1.4.2 Same datablocks on every machine** — G.AWPN-T236 — built. Evidence: a859ff5.
 - **S1.4.3 GtfoEZAbsurdWeapons on Thunderstore** — G.AWPN-T272 — built. Evidence: v21.0.0 (5cd2ea6).
+- **S1.4.4 Weapon settings follow the host** — G.AWPN-T277 — built. Evidence: 364501b, 061eb6e.
+#### F1.5 Configured from its cfg — G.AWPN-T275 — built
+- **S1.5.1 Master switch** — G.AWPN-T154 — built. Evidence: b297737.
+- **S1.5.2 Changed defaults move once** — G.AWPN-T276 — built. Evidence: 1a73999.
+- **Built membrane of E1**: G.AWPN-T278 (`Plugin.Load` binds, migrates, registers, patches and starts every feature).
+- **Debt (build-up comb, MAT-T484)**: onto Mods.GTFO.EZ.Shared, each after G.AWPN-T274 (the blast and helpers, already
+  filed): T279 (ConfigDefaults, GES-T30), T280 (HostValues, GES-T31), T281 (GameSounds, GES-T32), T282 (player names,
+  GES-T43, open in Shared); in this repo: T283 (registration apart from recipes), T284 (gun helpers apart from the guns),
+  T285 (the wire owns player lookups), T288 (formulas by feature); removals T286 (agent session files), T287 (the publish
+  command copy), T290 (stale comments and listing URL), T291 (unused seeker shard, after T216); fix T289 (idle lash skips
+  dead enemies). G.AWPN-T176 seated under F1.2.
 
 ### E2. Bots fire beam weapons — G.AWPN-T242 — MS-56
 #### F2.1 Beam drivers run from the bot's firing — G.AWPN-T243 — MS-56
@@ -79,6 +90,7 @@ lobby, and the Thunderstore listing and docs are current. The arsenal is complet
 - **S3.1.1 Docs current** — G.AWPN-T247 — MS-56
   Acceptance: Given `docs/overview.md` and `package/README.md`, when read, then they link the listing, show the current version and describe HostLevelSettings.
 - **S3.1.2 Family release with the bot beam fix** — G.AWPN-T246 — MS-56 (requires G.AWPN-T216, G.AWPN-T247, G.EZ-T143): confirms the fix is live; the family publishes once, from Mods.GTFO.EZ
+- **Membrane** — G.AWPN-T292: the live listing serves the v22 build with the fix and the committed README.
   Acceptance: Given the family `/publish` from Mods.GTFO.EZ, when it runs, then the listing shows the new version.
 
 ## 5. Non-functional requirements
@@ -99,3 +111,4 @@ lobby, and the Thunderstore listing and docs are current. The arsenal is complet
 |---|---|---|
 | 2026-11-30 | Specification written from overview, BIBLE, RELEASE, code and ticket history | MAT-T399 |
 | 2026-11-30 | MAT-T462 single-source pass: 1 renamed (G.AWPN-T216), G.AWPN-T246 reworded to confirm the family release instead of publishing separately, 0 buckets dissolved, 1 requires added (cross-repo, on G.EZ-T143), 0 platform re-points | MAT-T474 |
+| 2026-12-01 | Build-up plan phase: comb 15 of 39 to 39 of 39 by reading; built G.AWPN-T275 to T278; debt T279 to T288, T290, T291 (G.AWPN-T274 reused); fix T289; membrane T292 | MAT-T484 |
