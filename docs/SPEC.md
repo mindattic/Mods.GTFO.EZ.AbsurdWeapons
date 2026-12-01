@@ -98,4 +98,4 @@ lobby, and the Thunderstore listing and docs are current. The arsenal is complet
 | Date | Change to scope | Ticket |
 |---|---|---|
 | 2026-11-30 | Specification written from overview, BIBLE, RELEASE, code and ticket history | MAT-T399 |
-| 2026-11-30 | MAT-T462 source-to-sea pass: 1 renamed (G.AWPN-T216), G.AWPN-T246 reworded to confirm the family release instead of publishing separately, 0 buckets dissolved, 1 requires added (cross-repo, on G.EZ-T143), 0 platform re-points | MAT-T474 |
+| 2026-11-30 | MAT-T462 single-source pass: 1 renamed (G.AWPN-T216), G.AWPN-T246 reworded to confirm the family release instead of publishing separately, 0 buckets dissolved, 1 requires added (cross-repo, on G.EZ-T143), 0 platform re-points | MAT-T474 |
