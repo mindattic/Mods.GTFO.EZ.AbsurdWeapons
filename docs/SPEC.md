@@ -75,7 +75,7 @@ lobby, and the Thunderstore listing and docs are current. The arsenal is complet
 - **Debt (build-up comb, MAT-T484)**: onto Mods.GTFO.EZ.Shared, each after G.AWPN-T274 (the blast and helpers, already
   filed): T279 (ConfigDefaults, GES-T30), T280 (HostValues, GES-T31), T281 (GameSounds, GES-T32), T282 (player names,
   GES-T43, open in Shared); in this repo: T283 (registration apart from recipes), T284 (gun helpers apart from the guns),
-  T285 (the wire owns player lookups; built), T288 (formulas by feature); removals T286 (agent session files), T287 (the publish
+  T285 (the wire owns player lookups; built), T288 (formulas by feature); removals T286 (agent session files; done), T287 (the publish
   command copy), T290 (stale comments and listing URL), T291 (unused seeker shard, after T216); built: fix T289 (idle lash skips
   dead enemies). G.AWPN-T176 seated under F1.2.
 

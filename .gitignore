@@ -10,5 +10,8 @@ reference/
 dist/
 package/*.dll
 
+# An agent CLI's own session state (the command pointers in .agent/commands are tracked)
+.agent/agent-session.json*
+
 # IDE
 .vs/
