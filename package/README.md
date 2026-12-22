@@ -3,7 +3,7 @@
 *(Listed on Thunderstore as `GtfoEZAbsurdWeapons` — package names there are restricted to letters, numbers,
 and underscores, so they can't contain a period.)*
 
-GTFO.EZ.AbsurdWeapons is a GTFO.EZ companion mod, built on [GTFO.EZ](https://github.com/mindattic/GTFO.EZ)'s core: it carries GTFO.EZ's shared code (the Insert/Delete infinite health and ammo toggles, and MessageHelper, which puts on-screen messages wherever they fit) and works with or without GTFO.EZ installed. It was called GTFO.AbsurdWeapons before its first release.
+GTFO.EZ.AbsurdWeapons is a GTFO.EZ companion mod, built on [GTFO.EZ](https://github.com/mindattic/Mods.GTFO.EZ)'s core: it carries GTFO.EZ's shared code (the Insert/Delete infinite health and ammo toggles, and MessageHelper, which puts on-screen messages wherever they fit) and works with or without GTFO.EZ installed. It was called GTFO.AbsurdWeapons before its first release.
 
 A BepInEx plugin for GTFO that adds **eighteen new weapons**: four melee weapons, thirteen guns
 and a tool. No game files are shipped or edited. Every weapon is built at load time from the game's own
@@ -218,7 +218,7 @@ you're back to full well within a minute.
 
 ## Hand Grenade, Stim Pack and loot
 
-The Hand Grenade, the Stim Pack and the loot mix (kits, grenades and stims as consumable loot) moved to [GTFO.EZ.AbsurdItems](https://github.com/mindattic/GTFO.EZ.AbsurdItems), with the same settings. This mod no longer changes consumables or loot.
+The Hand Grenade, the Stim Pack and the loot mix (kits, grenades and stims as consumable loot) moved to [GTFO.EZ.AbsurdItems](https://github.com/mindattic/Mods.GTFO.EZ.AbsurdItems), with the same settings. This mod no longer changes consumables or loot.
 
 ## Swapping weapons in a level
 

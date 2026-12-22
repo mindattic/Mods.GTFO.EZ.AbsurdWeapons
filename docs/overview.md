@@ -75,8 +75,8 @@ Requires the [.NET 6 SDK](https://dotnet.microsoft.com/) and `BepInExPack_GTFO` 
 and launched at least once ("Modded" start) in a Thunderstore Mod Manager or r2modman profile.
 
 ```powershell
-git clone --recurse-submodules https://github.com/mindattic/GTFO.EZ.AbsurdWeapons.git
-cd GTFO.EZ.AbsurdWeapons
+git clone --recurse-submodules https://github.com/mindattic/Mods.GTFO.EZ.AbsurdWeapons.git
+cd Mods.GTFO.EZ.AbsurdWeapons
 .\build.ps1
 ```
 
@@ -590,7 +590,7 @@ shot.
 ### Moved out
 
 The Hand Grenade (item 1203), the Stim Pack (item 1204) and the loot mix live in
-[GTFO.EZ.AbsurdItems](https://github.com/mindattic/GTFO.EZ.AbsurdItems) now, with the same config keys.
+[GTFO.EZ.AbsurdItems](https://github.com/mindattic/Mods.GTFO.EZ.AbsurdItems) now, with the same config keys.
 This mod no longer touches consumables or loot.
 
 ## Configuration
@@ -737,7 +737,7 @@ Current: v20 (`20.0.0` in `package/manifest.json` and `Plugin.VERSION`).
 - [AGENTS.md](../AGENTS.md) - entrypoint for LLM agents working in this repo.
 
 GTFO.EZ.AbsurdWeapons is a GTFO.EZ companion mod, built on
-[GTFO.EZ](https://github.com/mindattic/GTFO.EZ)'s core: it carries GTFO.EZ's shared code (the
+[GTFO.EZ](https://github.com/mindattic/Mods.GTFO.EZ)'s core: it carries GTFO.EZ's shared code (the
 Insert/Delete toggles, MessageHelper and RemoteEvents) and works with or without GTFO.EZ installed. It
 was called GTFO.AbsurdWeapons before its first release.
 
@@ -751,8 +751,8 @@ Titanfall (see [docs/design/weapon-references.md](design/weapon-references.md)).
 
 Part of [MindAttic](https://mindattic.com) - see more projects at
 [github.com/mindattic](https://github.com/mindattic). Sibling GTFO mods:
-[GTFO.EZ](https://github.com/mindattic/GTFO.EZ),
-[GTFO.EZ.AbsurdMoves](https://github.com/mindattic/GTFO.EZ.AbsurdMoves),
-[GTFO.EZ.AbsurdItems](https://github.com/mindattic/GTFO.EZ.AbsurdItems),
-[GTFO.CrashTestDummies](https://github.com/mindattic/GTFO.CrashTestDummies) and
-[GTFO.SkipDrop](https://github.com/mindattic/GTFO.SkipDrop).
+[GTFO.EZ](https://github.com/mindattic/Mods.GTFO.EZ),
+[GTFO.EZ.AbsurdMoves](https://github.com/mindattic/Mods.GTFO.EZ.AbsurdMoves),
+[GTFO.EZ.AbsurdItems](https://github.com/mindattic/Mods.GTFO.EZ.AbsurdItems),
+[GTFO.CrashTestDummies](https://github.com/mindattic/Mods.GTFO.CrashTestDummies) and
+[GTFO.SkipDrop](https://github.com/mindattic/Mods.GTFO.SkipDrop).

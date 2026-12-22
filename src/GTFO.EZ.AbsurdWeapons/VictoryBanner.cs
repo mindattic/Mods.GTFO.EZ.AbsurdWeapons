@@ -82,9 +82,9 @@ internal static class VictoryBanner
         Wire.RegisterLegacy<LegacyPickUpMessage>(LegacyPickUpEvent, (sender, _) => BannerPylon.Retire(sender));
     }
 
-    // Called by the owner's own game (BannerPylon.StillInToolSlot) when their tool slot - PageUp/
-    // PageDown, Home's restore, or just re-equipping something else - no longer holds the Victory
-    // Banner: tells every client (itself included) to drop their copy, same as picking it up by hand.
+    // Called by the owner's own game (BannerPylon.StillInToolSlot) when their tool slot no longer
+    // holds the Victory Banner (the slot key cycled it away, or another tool was equipped): tells
+    // every client (itself included) to drop their copy, same as picking it up by hand.
     internal static void BroadcastPickUp(ulong owner) =>
         Wire.Send(PickUpEvent, new PickUpMessage(owner), LegacyPickUpEvent, new LegacyPickUpMessage());
 
@@ -472,7 +472,7 @@ internal sealed class BannerPylon : MonoBehaviour
     // Whether the Victory Banner is still what's actually equipped in the owner's tool slot - not
     // just "currently drawn" (drawing your gun to fight shouldn't retire the banner you just
     // planted). Only checkable on the owner's own game, the same way GearCycler reads a slot's
-    // gear; PageUp/PageDown, re-equipping another tool, or Home's restore all show up here.
+    // gear; cycling the slot with its key or equipping another tool both show up here.
     [HideFromIl2Cpp]
     private static bool StillInToolSlot()
     {

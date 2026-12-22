@@ -14,7 +14,7 @@ are written by agents and kept on regeneration; a folder row (ending in `/`) cov
 | `.github/` | G.AWPN-T271 | assigned | vendor: Agency brochure workflow |
 | `.gitmodules` | G.AWPN-T273 | assigned | the Shared submodule |
 | `build.ps1` | G.AWPN-T272 | assigned | builds the Thunderstore zip; sweep credits discounted |
-| `package/manifest.json` | G.AWPN-T272 | assigned | listing metadata; old URL fixed by G.AWPN-T290 |
+| `package/manifest.json` | G.AWPN-T272 | assigned | listing metadata |
 | `src/GTFO.EZ.AbsurdWeapons/BladeStretcher.cs` | G.AWPN-T252 | assigned | stretches the four melee blades; fix credit G.AWPN-T226 discounted |
 | `src/GTFO.EZ.AbsurdWeapons/ChainLightning.cs` | G.AWPN-T284 | assigned | debt: NearestLimb and Pulse serve guns and melee |
 | `src/GTFO.EZ.AbsurdWeapons/ConfigMigrations.cs` | G.AWPN-T279 | assigned | debt: a near-copy of Shared ConfigDefaults; the table is G.AWPN-T276 |
@@ -49,7 +49,7 @@ are written by agents and kept on regeneration; a folder row (ending in `/`) cov
 | `src/GTFO.EZ.AbsurdWeapons/SwordTempo.cs` | G.AWPN-T252 | assigned | melee tempo for Katana and Dagger |
 | `src/GTFO.EZ.AbsurdWeapons/TentacleCannon.cs` | G.AWPN-T274 | assigned | an idle lash passes over the dead (G.AWPN-T289); helper move G.AWPN-T284 follows |
 | `src/GTFO.EZ.AbsurdWeapons/TentaclePool.cs` | G.AWPN-T261 | assigned |  |
-| `src/GTFO.EZ.AbsurdWeapons/VictoryBanner.cs` | G.AWPN-T270 | assigned | stale key comments corrected by G.AWPN-T290 |
+| `src/GTFO.EZ.AbsurdWeapons/VictoryBanner.cs` | G.AWPN-T270 | assigned |  |
 | `src/GTFO.EZ.AbsurdWeapons/WarhammerSlam.cs` | G.AWPN-T255 | assigned | fix credit discounted |
 | `src/GTFO.EZ.AbsurdWeapons/WeaponSettings.cs` | G.AWPN-T252 | assigned | melee settings; credit to G.AWPN-T236 (Enabled text only) discounted |
 | `tests/GTFO.EZ.AbsurdWeapons.Tests/FormulasTests.cs` | G.AWPN-T274 | assigned |  |
