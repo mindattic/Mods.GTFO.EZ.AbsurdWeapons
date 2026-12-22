@@ -88,7 +88,7 @@ lobby, and the Thunderstore listing and docs are current. The arsenal is complet
 
 ### E3. Current docs and release — G.AWPN-T244 — MS-56
 #### F3.1 Docs match the live listing; the release carries the bot fix — G.AWPN-T245 — MS-56
-- **S3.1.1 Docs current** — G.AWPN-T247 — MS-56
+- **S3.1.1 Docs current** — G.AWPN-T247 — MS-56 — built
   Acceptance: Given `docs/overview.md` and `package/README.md`, when read, then they link the listing, show the current version and describe HostLevelSettings.
 - **S3.1.2 Family release with the bot beam fix** — G.AWPN-T246 — MS-56 (requires G.AWPN-T216, G.AWPN-T247, G.EZ-T143): confirms the fix is live; the family publishes once, from Mods.GTFO.EZ
 - **Membrane** — G.AWPN-T292: the live listing serves the v22 build with the fix and the committed README.

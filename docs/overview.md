@@ -4,12 +4,12 @@ A GTFO mod that adds eighteen over-the-top weapons, from a dashing katana and a 
 
 ![Language](https://img.shields.io/badge/language-C%23%20(.NET%206)-blue)
 ![Platform](https://img.shields.io/badge/platform-BepInEx%20IL2CPP-informational)
-![Status](https://img.shields.io/badge/status-in%20development%20(v20)-yellow)
+[![Thunderstore](https://img.shields.io/thunderstore/v/MindAttic/GtfoEZAbsurdWeapons?label=Thunderstore)](https://thunderstore.io/c/gtfo/p/MindAttic/GtfoEZAbsurdWeapons/)
 
 ![Absurd Weapons cover art: GTFO prisoners firing a tentacle gun, a laser cannon and curving smart rounds, and swinging a giant spiked hammer](../logo.png)
 
-Not yet published on Thunderstore; the package name will be `GtfoEZAbsurdWeapons`. Until then, build
-it yourself (see Quick start) and share the zip from `dist/`.
+Install it from its [Thunderstore listing, GtfoEZAbsurdWeapons](https://thunderstore.io/c/gtfo/p/MindAttic/GtfoEZAbsurdWeapons/), or build it
+yourself (see Quick start).
 
 ## Scope
 
@@ -92,7 +92,7 @@ build at it directly:
 dotnet build .\src\GTFO.EZ.AbsurdWeapons\GTFO.EZ.AbsurdWeapons.csproj -p:BepInEx="$env:AppData\r2modmanPlus-local\GTFO\profiles\Default\BepInEx"
 ```
 
-Launch the game. `BepInEx/LogOutput.log` should show `GTFO.EZ.AbsurdWeapons v20.0.0 loaded.`, one
+Launch the game. `BepInEx/LogOutput.log` should show `GTFO.EZ.AbsurdWeapons v21.0.0 loaded.`, one
 `GTFO.EZ.AbsurdWeapons added the <weapon> ...` line per weapon and, when a melee model is built, its
 blade length before and after. The new weapons appear in the loadout screen in their normal slots.
 
@@ -117,7 +117,8 @@ blade length before and after. The new weapons appear in the loadout screen in t
 - **Insert** toggles infinite health and **Delete** infinite ammo (for the whole team, whoever presses it).
 
 Everyone in a lobby needs the identical mod version, with the same weapons switched on: weapons sync
-by id.
+by id. In someone else's lobby with GTFO.EZ installed, the host's weapon settings are used while you're
+there (`HostLevelSettings`), held in memory only: your own `.cfg` isn't changed.
 
 ## How it works
 
@@ -721,21 +722,22 @@ The GTFO.EZ family - GTFO.EZ, GTFO.EZ.AbsurdWeapons, GTFO.EZ.AbsurdMoves, GTFO.E
 GTFO.CrashTestDummies and GTFO.SkipDrop - shares one version number, so a matching set is easy to
 spot: the companions' first release was **v13**, in step with GTFO.EZ (not v1); GTFO.CrashTestDummies
 and GTFO.SkipDrop joined the shared scheme at **v17**; every release since bumps all six together.
-Current: v20 (`20.0.0` in `package/manifest.json` and `Plugin.VERSION`).
+Current: v21 (`21.0.0` in `package/manifest.json` and `Plugin.VERSION`).
 
 ## Sharing with friends
 
 - **Private:** import the zip from `dist/` as a local mod in your mod manager, then
   `Settings -> Profile -> Export profile as code` and send friends the code.
-- **Public:** not yet on Thunderstore.
+- **Public:** the [Thunderstore listing](https://thunderstore.io/c/gtfo/p/MindAttic/GtfoEZAbsurdWeapons/).
 - Everyone in a lobby needs the identical mod version; weapons sync by id.
 
 ## Limitations
 
-- Not yet released: no Thunderstore package, and balance is tuned for fun first.
+- Balance is tuned for fun first.
 - Only the code in `Pure/` has automated tests; everything else is verified by playing.
 - Every weapon is confirmed in play: loadout slots, models in hand, blade reach and stretching,
-  each weapon's effects and sync as host and client, slot-key swapping and performance.
+  each weapon's effects and sync as host and client, slot-key swapping and performance. Not yet
+  confirmed: bots firing the held-trigger guns (G.AWPN-T216).
 
 ## Documentation
 

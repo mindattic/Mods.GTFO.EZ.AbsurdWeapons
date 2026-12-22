@@ -1,6 +1,6 @@
 # GTFO.EZ.AbsurdWeapons
 
-*(Listed on Thunderstore as `GtfoEZAbsurdWeapons` — package names there are restricted to letters, numbers,
+*(Listed on Thunderstore as [`GtfoEZAbsurdWeapons`](https://thunderstore.io/c/gtfo/p/MindAttic/GtfoEZAbsurdWeapons/) — package names there are restricted to letters, numbers,
 and underscores, so they can't contain a period.)*
 
 GTFO.EZ.AbsurdWeapons is a GTFO.EZ companion mod, built on [GTFO.EZ](https://github.com/mindattic/Mods.GTFO.EZ)'s core: it carries GTFO.EZ's shared code (the Insert/Delete infinite health and ammo toggles, and MessageHelper, which puts on-screen messages wherever they fit) and works with or without GTFO.EZ installed. It was called GTFO.AbsurdWeapons before its first release.
@@ -578,6 +578,11 @@ Everyone sees your grenades, rockets, thrown Mjolnir, Shrink Beam and Victory Ba
 own settings make them: the shooter's gravity, bounce, fuse, speeds, reach, shrink rate and banner
 radius and healing travel with each one, so a teammate's different config doesn't change what they
 see or how fast your banner heals them.
+
+With [GTFO.EZ](https://github.com/mindattic/Mods.GTFO.EZ) installed, a team plays by the host's weapon
+settings: damage, fire rate, magazine sizes, which weapons are on and the rest. In someone else's lobby
+you get theirs, and your own come back when you leave. Your `.cfg` file isn't changed. Your on/off switch
+for this mod stays your own.
 
 Some things only work if the host has this mod, because enemies belong to the host: knockback,
 Shadow Dagger stealth (enemies ignoring you) and the Shrink Beam's slowdown. If you're a client and
