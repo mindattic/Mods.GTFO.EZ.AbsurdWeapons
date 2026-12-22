@@ -64,12 +64,12 @@ internal static class MjolnirThrow
         // The thrower the message names (not whichever game sent it), so the hammer flies back to
         // them, at the thrower's own speeds, reach and spin.
         Wire.Register<ThrowMessage>(ThrowEvent, (sender, message) =>
-            ThrownHammer.Spawn(null, Knockback.PlayerFor(Wire.Actor(message.Thrower, sender)), new Vector3(message.X, message.Y, message.Z),
+            ThrownHammer.Spawn(null, Wire.PlayerFor(Wire.Actor(message.Thrower, sender)), new Vector3(message.X, message.Y, message.Z),
                 new Vector3(message.DirX, message.DirY, message.DirZ), null,
                 new HammerFlight(message.Speed, message.ReturnSpeed, message.Reach, message.Spin)));
         // An older version's throw: its sender is the thrower, and this game's own numbers stand in.
         Wire.RegisterLegacy<LegacyThrowMessage>(LegacyThrowEvent, (sender, message) =>
-            ThrownHammer.Spawn(null, Knockback.PlayerFor(sender), new Vector3(message.X, message.Y, message.Z),
+            ThrownHammer.Spawn(null, Wire.PlayerFor(sender), new Vector3(message.X, message.Y, message.Z),
                 new Vector3(message.DirX, message.DirY, message.DirZ), null, HammerFlight.FromConfig()));
     }
 

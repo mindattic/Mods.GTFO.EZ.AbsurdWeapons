@@ -23,8 +23,6 @@ internal static class Wire
     // Senders (player lookups) seen sending a current-version event.
     private static readonly HashSet<ulong> current = new();
 
-    internal static bool IsCurrent(ulong sender) => current.Contains(sender);
-
     internal static void Register<T>(string eventName, Action<ulong, T> onReceive) where T : struct =>
         RemoteEvents.Register<T>(eventName, (sender, message) =>
         {
@@ -62,6 +60,14 @@ internal static class Wire
     internal static ulong Actor(ulong named, ulong sender) => named != 0 ? named : sender;
 
     internal static ulong LookupOf(PlayerAgent? player) => player != null && player.Owner != null ? player.Owner.Lookup : 0UL;
+
+    // The other way: the player in the level with this lookup, or null when none has it.
+    internal static PlayerAgent? PlayerFor(ulong lookup)
+    {
+        foreach (var player in PlayerManager.PlayerAgentsInLevel)
+            if (player != null && player.Owner != null && player.Owner.Lookup == lookup) return player;
+        return null;
+    }
 }
 
 /// <summary>

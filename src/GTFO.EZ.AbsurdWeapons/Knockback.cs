@@ -44,9 +44,9 @@ internal static class Knockback
     {
         // The attacker the request names gets the credit for any wall slam.
         Wire.Register<KnockMessage>(KnockEvent, (sender, message) =>
-            OnRequest(message.Knock, PlayerFor(Wire.Actor(message.Attacker, sender))));
+            OnRequest(message.Knock, Wire.PlayerFor(Wire.Actor(message.Attacker, sender))));
         // An older version's request: its sender is the attacker.
-        Wire.RegisterLegacy<LegacyKnockMessage>(LegacyKnockEvent, (sender, message) => OnRequest(message, PlayerFor(sender)));
+        Wire.RegisterLegacy<LegacyKnockMessage>(LegacyKnockEvent, (sender, message) => OnRequest(message, Wire.PlayerFor(sender)));
     }
 
     // On the host: a client's knockback, carried out.
@@ -81,14 +81,6 @@ internal static class Knockback
         var knock = new LegacyKnockMessage(enemy, direction, distance, slamDamagePerMeter, gearCategoryId);
         Wire.SendTo(master, KnockEvent, new KnockMessage(knock, Wire.LookupOf(attacker)), LegacyKnockEvent, knock);
         NetPresence.WarnIfHostLacksMod("knockback");
-    }
-
-    // The player agent of the player with this Steam id (SNet_Player.Lookup).
-    internal static PlayerAgent? PlayerFor(ulong lookup)
-    {
-        foreach (var player in PlayerManager.PlayerAgentsInLevel)
-            if (player != null && player.Owner != null && player.Owner.Lookup == lookup) return player;
-        return null;
     }
 
     private static EnemyAgent? EnemyNear(Vector3 position)
