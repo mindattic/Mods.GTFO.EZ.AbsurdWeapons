@@ -10,3 +10,6 @@ This repo is GTFO.EZ.AbsurdWeapons, a GTFO.EZ companion mod (formerly GTFO.Absur
 be named that until it's renamed). The shared code (SharedOwner, the Insert/Delete toggles,
 MessageHelper, ...) is compiled in from the GTFO.EZ.Shared git submodule at `external/GTFO.EZ.Shared`
 (linked in `src/GTFO.EZ.AbsurdWeapons/GTFO.EZ.AbsurdWeapons.csproj`) - change it in the GTFO.EZ.Shared repo, then move the submodule.
+
+The four GTFO.EZ mods (Mods.GTFO.EZ, AbsurdItems, AbsurdMoves, AbsurdWeapons) release together, at one version, from
+`Mods.GTFO.EZ`: run `/publish` there, never here for this mod alone.

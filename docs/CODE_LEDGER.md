@@ -11,7 +11,6 @@ are written by agents and kept on regeneration; a folder row (ending in `/`) cov
 
 | Path | Ticket | How | Note |
 |---|---|---|---|
-| `.claude/commands/publish.md` | G.AWPN-T287 | assigned | drifted duplicate of the family publish |
 | `.github/` | G.AWPN-T271 | assigned | vendor: Agency brochure workflow |
 | `.gitmodules` | G.AWPN-T273 | assigned | the Shared submodule |
 | `build.ps1` | G.AWPN-T272 | assigned | builds the Thunderstore zip; sweep credits discounted |
