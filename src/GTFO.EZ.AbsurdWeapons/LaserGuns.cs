@@ -52,6 +52,9 @@ internal static class LaserGuns
     private static LaserKind? ForId(byte id) => id == Pistol.Id ? Pistol : id == Rifle.Id ? Rifle : null;
 
     private const string BeamEvent = "MindAttic.GTFO.EZ.AbsurdWeapons.LaserBeam";
+    // A bot's beam comes from the host's game like the host's own, so it goes by its own event that
+    // says whose it is: teammates would otherwise draw both as one beam jumping between two guns.
+    private const string BotBeamEvent = "MindAttic.GTFO.EZ.AbsurdWeapons.BotLaserBeam";
 
     // The bullet tracers of laser guns that have fired: muted, so every tick doesn't also streak a
     // vanilla tracer down the beam (it reads as a new laser spawning 20 times a second).
@@ -61,13 +64,16 @@ internal static class LaserGuns
 
     internal static void Init()
     {
-        RemoteEvents.Register<BeamMessage>(BeamEvent, (sender, message) =>
-        {
-            var kind = ForId(message.Kind);
-            if (kind != null)
-                LaserBeam.Show(sender, kind, null, new Vector3(message.X, message.Y, message.Z), new Vector3(message.EndX, message.EndY, message.EndZ),
-                    (BeamHit)message.Hit, new Vector3(message.NormalX, message.NormalY, message.NormalZ));
-        });
+        RemoteEvents.Register<BeamMessage>(BeamEvent, OnRemoteBeam);
+        RemoteEvents.Register<BotBeamMessage>(BotBeamEvent, (sender, message) => OnRemoteBeam(Wire.Actor(message.Bot, sender), message.Beam));
+    }
+
+    private static void OnRemoteBeam(ulong shooter, BeamMessage message)
+    {
+        var kind = ForId(message.Kind);
+        if (kind != null)
+            LaserBeam.Show(shooter, kind, null, new Vector3(message.X, message.Y, message.Z), new Vector3(message.EndX, message.EndY, message.EndZ),
+                (BeamHit)message.Hit, new Vector3(message.NormalX, message.NormalY, message.NormalZ));
     }
 
     // Called as a laser gun fires: its tracer goes on the muted list.
@@ -112,13 +118,13 @@ internal static class LaserGuns
         PlayerAgent? owner = null, Transform? muzzle = null)
     {
         var start = muzzle != null ? Barrel.Start(owner, muzzle, eye, aim) : ScreenStart(eye, aim);
-        if (!Physics.Raycast(eye, aim, out var hit, kind.Range, LayerManager.MASK_BULLETWEAPON_RAY))
+        if (!Barrel.Ray(owner, eye, aim, kind.Range, out var hit))
             return (start, eye + aim * kind.Range, BeamHit.None, -aim, hit);
         var enemy = hit.collider.GetComponent<Dam_EnemyDamageLimb>() != null;
         return (start, hit.point, enemy ? BeamHit.Enemy : BeamHit.Surface, hit.normal, hit);
     }
 
-    // One beam tick from the local shooter: damage to whatever enemy the beam is on, and the beam
+    // One beam tick from the local shooter (or one shot of a host's bot): damage to whatever enemy the beam is on, and the beam
     // kept lit (it follows the gun every frame by itself while ticks keep coming).
     // `dealDamage` false: just the beam kept lit and following the gun (every frame between ticks).
     internal static void Tick(LaserKind kind, PlayerAgent owner, Transform? muzzle, Vector3 eye, Vector3 aim,
@@ -146,7 +152,18 @@ internal static class LaserGuns
 
         var lookup = owner.Owner != null ? owner.Owner.Lookup : 0UL;
         LaserBeam.Show(lookup, kind, owner, start, end, hitKind, normal);
-        NetworkAPI.InvokeEvent(BeamEvent, new BeamMessage(kind.Id, start, end, hitKind, normal));
+        var beam = new BeamMessage(kind.Id, start, end, hitKind, normal);
+        if (SeekerGuns.IsHostsBot(owner)) NetworkAPI.InvokeEvent(BotBeamEvent, new BotBeamMessage(lookup, beam));
+        else NetworkAPI.InvokeEvent(BeamEvent, beam);
+    }
+
+    // Plain fields so GTFO-API can copy it as raw bytes: a bot's lookup, and its beam.
+    private readonly struct BotBeamMessage
+    {
+        public readonly ulong Bot;
+        public readonly BeamMessage Beam;
+
+        public BotBeamMessage(ulong bot, BeamMessage beam) => (Bot, Beam) = (bot, beam);
     }
 
     // Plain fields so GTFO-API can copy it as raw bytes.

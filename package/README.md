@@ -571,6 +571,9 @@ through the normal bullet path, so health, stagger and kills stay in sync. Teamm
 shot, beam, tentacle, bolt, grenade, flash and stealth, and see the same thing. Knockback is done by
 the host, who owns enemy positions.
 
+Bots fire every gun here, the held-trigger ones included: a bot's laser, lightning or Shrink Beam comes
+in bursts, costs a round a shot, and is seen by everyone.
+
 Everyone sees your grenades, rockets, thrown Mjolnir, Shrink Beam and Victory Banner the way your
 own settings make them: the shooter's gravity, bounce, fuse, speeds, reach, shrink rate and banner
 radius and healing travel with each one, so a teammate's different config doesn't change what they

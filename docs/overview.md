@@ -248,7 +248,8 @@ Vanilla `ProjectileTargeting` homes onto and damages players only, so it can't b
   share of a magazine (`ClipSize / [Ammo] MagazineSeconds` rounds a second, default 10 s per
   magazine, fractions carried to the next frame).
 - **Stream guns** (lasers, Chain Lightning, Shrink Beam) never reach `Fire` and never reload: `Drain`
-  refills an empty magazine from the reserve, and the beam stops once both are empty.
+  refills an empty magazine from the reserve, and the beam stops once both are empty. In a bot's hands
+  they do fire (see Stream readiness): a round a shot, reloaded by the bot like any gun.
 - **Tentacle Cannon:** its shots are refunded (a `BeginFire` prefix saves the magazine and an
   `EndFire` finalizer puts it back); `TentacleAmmoDriver` drains it by time held instead, and it
   reloads like any gun.
@@ -262,6 +263,12 @@ Lasers, Chain Lightning and the Shrink Beam are trigger-driven, so `StreamReadin
 `LaserGuns.cs`) decides when they may run: 0.3 s after the gun is raised, never while it's lowered or
 hidden, and not while sprinting unless GTFO.EZ.AbsurdMoves' "Fire While Running Enabled" is on. A
 `FeedbackPlayer.DoPlay` prefix mutes their (and the Railgun's) vanilla tracers.
+
+A bot has no trigger to read (G.AWPN-T216). On the host, its stream gun's `Fire` runs like any gun's
+(`SeekerGuns.IsHostsBot`), so the game paces its shots, spends its rounds and reloads it, and the
+`CastWeaponRay` prefix turns each shot into one tick of the beam: `LaserGuns.Tick`, `ShrinkBeam.Tick` or
+`ChainLightning.Fire`. `Barrel.Ray` passes over the shooter's own colliders. Clients' copies of a bot
+stay still and draw the beam they're sent.
 
 ### Tentacle Cannon
 
@@ -319,7 +326,8 @@ hidden, and not while sprinting unless GTFO.EZ.AbsurdMoves' "Fire While Running 
 - **Burn:** where the beam lands, a flickering white-hot spot, an orange `EffectLight`, and every 0.06 s
   `Impact_Metal` sparks (a decal every 6th) and, on enemies, every third, `Impact_EnemyBody`.
 - **Multiplayer:** each tick is sent as `MindAttic.GTFO.EZ.AbsurdWeapons.LaserBeam` (start, end, hit
-  kind, surface normal); teammates draw the same beam and burn.
+  kind, surface normal); teammates draw the same beam and burn. A bot's goes as `BotLaserBeam`, which
+  also names the bot, so it isn't drawn as the host's own.
 
 ### Railgun
 

@@ -75,7 +75,7 @@ internal static class ChainLightning
         EnemyAgent? current = null;
         Dam_EnemyDamageLimb? limb = null;
         var point = eye + aim * Range.Value;
-        if (Physics.Raycast(eye, aim, out var hit, Range.Value, LayerManager.MASK_BULLETWEAPON_RAY))
+        if (Barrel.Ray(owner, eye, aim, Range.Value, out var hit))
         {
             point = hit.point;
             limb = hit.collider.GetComponent<Dam_EnemyDamageLimb>();

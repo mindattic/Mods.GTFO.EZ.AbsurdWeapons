@@ -81,7 +81,8 @@ lobby, and the Thunderstore listing and docs are current. The arsenal is complet
 
 ### E2. Bots fire beam weapons — G.AWPN-T242 — MS-56
 #### F2.1 Beam drivers run from the bot's firing — G.AWPN-T243 — MS-56
-- **S2.1.1 Bots use the Laser Pistol, Laser Rifle and Shrink Beam** — G.AWPN-T216 — MS-56
+- **S2.1.1 Bots use the Laser Pistol, Laser Rifle and Shrink Beam** — G.AWPN-T216 — MS-56 — built with the Chain
+  Lightning Gun, in-game check open
   As a player, I want a bot given a beam weapon to fire it like a player does.
   Acceptance: Given a bot holding a Laser or Shrink Beam on the host, when it fires, then the beam is drawn and deals damage on every machine.
 

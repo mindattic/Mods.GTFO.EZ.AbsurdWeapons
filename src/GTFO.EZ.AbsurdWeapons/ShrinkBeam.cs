@@ -131,7 +131,7 @@ internal static class ShrinkBeam
 
     private static readonly Dictionary<IntPtr, ShrunkLock> shrunkLocks = new();
 
-    // One beam update from the local shooter, called every frame so the beam's start always sits
+    // One beam update from the local shooter (or one shot of a host's bot), called every frame so the beam's start always sits
     // right at the gun's own barrel on screen, not just wherever it was at the last shrink tick.
     // `applyShrink` false: just the beam kept lit and following the gun (every frame between
     // ticks) - no shrink math, no network message (same split as the laser beam's).
@@ -142,7 +142,7 @@ internal static class ShrinkBeam
         var end = eye + aim * Range.Value;
         EnemyAgent? hitEnemy = null;
         LG_WeakLockDamage? hitLock = null;
-        if (Physics.Raycast(eye, aim, out var hit, Range.Value, LayerManager.MASK_BULLETWEAPON_RAY))
+        if (Barrel.Ray(owner, eye, aim, Range.Value, out var hit))
         {
             end = hit.point;
             hitEnemy = hit.collider.GetComponent<Dam_EnemyDamageLimb>()?.m_base?.Owner;

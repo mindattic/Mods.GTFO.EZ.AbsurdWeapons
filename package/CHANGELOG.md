@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Bots can fire the held-trigger guns (G.AWPN-T216).** The Laser Pistol, Laser Rifle, Shrink Beam and
+  Chain Lightning Gun did nothing in a bot's hands. Now each shot a bot takes is a tick of the beam, with
+  the bot's own ammo and reloads, and every player sees it.
 - **Bug fix (G.AWPN-T289):** a Tentacle Cannon tentacle lashing out with no target could land on a dead
   enemy and do nothing, even with a living enemy or a door lock right beside it. It now passes over the
   dead.

@@ -164,13 +164,16 @@ internal static class SeekerGuns
     // flash, brass or kick. Their beam / lightning stream is driven straight from the trigger
     // (LaserDriver, ChainLightningDriver, ShrinkBeamDriver); the lasers' steady hold keeps them
     // raised at hip height.
+    // A bot has no trigger to read: on the host its gun does fire (G.AWPN-T216), so the game paces its
+    // shots, spends its rounds and reloads it as with any gun, and each shot's ray becomes one tick of
+    // the beam (BeforeWeaponRay). A client's copy of a bot stays still; it's sent the beam.
     [HarmonyPatch(typeof(BulletWeapon), nameof(BulletWeapon.Fire))]
     [HarmonyPrefix]
-    private static bool SkipStreamFire(BulletWeapon __instance) => !FiresAStream(__instance.ArchetypeData?.persistentID ?? 0);
+    private static bool SkipStreamFire(BulletWeapon __instance) => !FiresAStream(__instance.ArchetypeData?.persistentID ?? 0) || IsHostsBot(__instance.Owner);
 
     [HarmonyPatch(typeof(BulletWeaponSynced), nameof(BulletWeaponSynced.Fire))]
     [HarmonyPrefix]
-    private static bool SkipSyncedStreamFire(BulletWeaponSynced __instance) => !FiresAStream(__instance.ArchetypeData?.persistentID ?? 0);
+    private static bool SkipSyncedStreamFire(BulletWeaponSynced __instance) => !FiresAStream(__instance.ArchetypeData?.persistentID ?? 0) || IsHostsBot(__instance.Owner);
 
     internal static bool FiresAStream(uint id) => LaserGuns.ForGun(id) != null || id == GunInjector.ChainLightningId || id == GunInjector.ShrinkBeamId;
 
@@ -199,7 +202,7 @@ internal static class SeekerGuns
     {
         try
         {
-            return FiresAStream(archetype.m_archetypeData?.persistentID ?? 0);
+            return FiresAStream(archetype.m_archetypeData?.persistentID ?? 0) && !IsHostsBot(archetype.m_weapon?.Owner);
         }
         catch (Exception)
         {
@@ -254,6 +257,14 @@ internal static class SeekerGuns
             Plugin.Logger.LogInfo("GTFO.EZ.AbsurdWeapons Tentacle Cannon: Fire() called.");
     }
 
+    // A bot run by this game (the host's): its shots are real here, and copies everywhere else.
+    internal static bool IsHostsBot(PlayerAgent? player) =>
+        player != null && player.IsLocallyOwned && player.Owner != null && player.Owner.IsBot;
+
+    // Where a shot is aimed: its own direction, else straight out of the gun.
+    private static Vector3 AimOf(Transform alignTransform, Weapon.WeaponHitData shot) =>
+        shot.fireDir.sqrMagnitude > 0.01f ? shot.fireDir.normalized : alignTransform.forward;
+
     private static bool IsLocalPlayer(PlayerAgent player) =>
         PlayerManager.GetLocalPlayerAgent() is { } local && local.Pointer == player.Pointer;
 
@@ -296,7 +307,28 @@ internal static class SeekerGuns
                 ours = true;
                 weaponRayData.maxRayDist = 0f;
                 __result = false;
-                // Swallowed and nothing more: the beam (and its damage) is LaserDriver's.
+                // A player's beam (and its damage) is LaserDriver's; a bot's is this shot.
+                var shooter = weaponRayData.owner ?? firingWeapon?.Owner;
+                if (shooter != null && IsHostsBot(shooter))
+                {
+                    LaserGuns.Tick(laser, shooter, firingWeapon?.MuzzleAlign, originPos, AimOf(alignTransform, weaponRayData),
+                        weaponRayData.damage, weaponRayData.staggerMulti, weaponRayData.precisionMulti, laser.GunId);
+                }
+                return false;
+            }
+
+            if (firingArchetype == GunInjector.ShrinkBeamId || weaponRayData.gearCategoryId == GunInjector.ShrinkBeamId)
+            {
+                ours = true;
+                weaponRayData.maxRayDist = 0f;
+                __result = false;
+                // As with the lasers: a player's beam is ShrinkBeamDriver's, a bot's is this shot.
+                var shooter = weaponRayData.owner ?? firingWeapon?.Owner;
+                if (shooter != null && IsHostsBot(shooter))
+                {
+                    ShrinkBeam.Tick(shooter, originPos, AimOf(alignTransform, weaponRayData), firingWeapon?.MuzzleAlign,
+                        ShrinkBeam.TickSeconds, GunInjector.ShrinkBeamId);
+                }
                 return false;
             }
 
@@ -308,8 +340,8 @@ internal static class SeekerGuns
                 var shooter = weaponRayData.owner ?? firingWeapon?.Owner;
                 if (shooter != null && shooter.IsLocallyOwned)
                 {
-                    var aim = weaponRayData.fireDir.sqrMagnitude > 0.01f ? weaponRayData.fireDir.normalized : alignTransform.forward;
-                    ChainLightning.Fire(shooter, originPos, aim, weaponRayData.damage, weaponRayData.gearCategoryId);
+                    var aim = AimOf(alignTransform, weaponRayData);
+                    ChainLightning.Fire(shooter, originPos, aim, weaponRayData.damage, weaponRayData.gearCategoryId, firingWeapon?.MuzzleAlign);
                 }
                 return false;
             }
@@ -322,7 +354,7 @@ internal static class SeekerGuns
                 var shooter = weaponRayData.owner ?? firingWeapon?.Owner;
                 if (shooter != null && shooter.IsLocallyOwned)
                 {
-                    var aim = weaponRayData.fireDir.sqrMagnitude > 0.01f ? weaponRayData.fireDir.normalized : alignTransform.forward;
+                    var aim = AimOf(alignTransform, weaponRayData);
                     Railgun.Fire(shooter, originPos, aim, weaponRayData.damage, weaponRayData.staggerMulti,
                         weaponRayData.precisionMulti, weaponRayData.gearCategoryId);
                 }
@@ -338,7 +370,7 @@ internal static class SeekerGuns
                 var shooter = weaponRayData.owner ?? firingWeapon?.Owner;
                 if (shooter != null && shooter.IsLocallyOwned)
                 {
-                    var aim = weaponRayData.fireDir.sqrMagnitude > 0.01f ? weaponRayData.fireDir.normalized : alignTransform.forward;
+                    var aim = AimOf(alignTransform, weaponRayData);
                     var (from, toCrosshair) = Barrel.Shot(shooter, firingWeapon?.MuzzleAlign, originPos, aim);
                     GrenadeLauncher.Launch(shooter, from, toCrosshair, weaponRayData.gearCategoryId);
                 }
@@ -353,7 +385,7 @@ internal static class SeekerGuns
                 var shooter = weaponRayData.owner ?? firingWeapon?.Owner;
                 if (shooter != null && shooter.IsLocallyOwned)
                 {
-                    var aim = weaponRayData.fireDir.sqrMagnitude > 0.01f ? weaponRayData.fireDir.normalized : alignTransform.forward;
+                    var aim = AimOf(alignTransform, weaponRayData);
                     var (from, toCrosshair) = Barrel.Shot(shooter, firingWeapon?.MuzzleAlign, originPos, aim);
                     RocketLauncher.Launch(shooter, from, toCrosshair, weaponRayData.gearCategoryId);
                 }
@@ -515,6 +547,23 @@ internal static class Barrel
 {
     private const float AimRange = 100f;
     private const float ClearRadius = 0.16f; // just over the biggest projectile's (rocket, seeker: 0.15)
+
+    // What the shooter's aim is on. A bot's shot can start inside or behind its own body, which the
+    // bullet mask may include, so the shooter's own colliders are passed over.
+    internal static bool Ray(PlayerAgent? owner, Vector3 eye, Vector3 aim, float range, out RaycastHit hit)
+    {
+        const int maxOwnHits = 8;
+        var from = 0f;
+        for (var i = 0; i < maxOwnHits && from < range; i++)
+        {
+            if (!Physics.Raycast(eye + aim * from, aim, out hit, range - from, LayerManager.MASK_BULLETWEAPON_RAY)) return false;
+            var agent = owner != null ? hit.collider.GetComponentInParent<PlayerAgent>() : null;
+            if (agent == null || agent.Pointer != owner!.Pointer) return true;
+            from += hit.distance + 0.01f;
+        }
+        hit = default;
+        return false;
+    }
 
     // The muzzle on screen, or a point ahead of the eye when there's no muzzle to use.
     internal static Vector3 Start(PlayerAgent? owner, Transform? muzzle, Vector3 eye, Vector3 aim) =>
