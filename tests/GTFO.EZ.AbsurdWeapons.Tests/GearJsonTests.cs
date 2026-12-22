@@ -1,3 +1,4 @@
+using MindAttic.GTFO.Shared;
 using NUnit.Framework;
 
 namespace GTFO.EZ.AbsurdWeapons.Tests;
@@ -19,7 +20,7 @@ public class GearJsonTests
     [Test]
     public void DisplayName_MarksModdedWeapons()
     {
-        Assert.That(GearJson.DisplayName("Katana"), Is.EqualTo("Katana (!)"));
+        Assert.That(ModdedName.Mark("Katana"), Is.EqualTo("Katana (!)"));
     }
 
     [Test]
@@ -62,7 +63,7 @@ public class GearJsonTests
     [Test]
     public void Rewrite_RepointsCategoryAndRenamesBothNames()
     {
-        var json = GearJson.Rewrite(Knife, 27, 1009, GearJson.DisplayName("Tanto"));
+        var json = GearJson.Rewrite(Knife, 27, 1009, ModdedName.Mark("Tanto"));
         Assert.That(json, Is.Not.Null);
         Assert.That(GearJson.CategoryId(json!), Is.EqualTo(1009u));
         Assert.That(json, Does.Contain("\"Name\":\"Tanto (!)\""));

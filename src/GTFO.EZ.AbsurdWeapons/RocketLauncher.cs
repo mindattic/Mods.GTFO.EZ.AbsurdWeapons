@@ -18,7 +18,7 @@ namespace GTFO.EZ.AbsurdWeapons;
 /// calls <see cref="Launch"/>) leaves the barrel as an orange fireball and flies dead straight, kicking
 /// off falling sparks and trailing dust from the muzzle on (the game's own concrete-impact puff, dense
 /// near the gun, sparse further out) and glowing so it stays easy to track, to the first enemy, wall, teammate or bot (never the shooter)
-/// in its way, then explodes there - same blast code as the Grenade Launcher (<see cref="AreaDamage"/>,
+/// in its way, then explodes there - same blast code as the Grenade Launcher (<see cref="Blast"/>,
 /// <see cref="Explosion"/>), plus the game's own <c>DamageUtil.DoExplosionDamage</c> so the blast
 /// catches nearby players too - shooter, bots and teammates alike, Quake/Doom style. Quake's own
 /// numbers: 120-damage splash with a half-distance falloff (<c>T_RadiusDamage</c>),
@@ -261,7 +261,7 @@ internal sealed class RocketProjectile : MonoBehaviour
         }
         else
         {
-            Explosion.Show(position); // it never arrived here; still show the blast
+            BurstFlash.Explosion(position); // it never arrived here; still show the blast
         }
     }
 
@@ -416,14 +416,14 @@ internal sealed class RocketProjectile : MonoBehaviour
         var position = transform.position;
         Destroy(gameObject);
 
-        Explosion.Show(position);
+        BurstFlash.Explosion(position);
         if (owner == null) return; // a teammate's copy: visual only, no damage
-        AreaDamage.Apply(position, RocketLauncher.BlastRadius.Value, RocketLauncher.BlastDamage.Value, RocketLauncher.BlastEdgeFraction.Value,
-            RocketLauncher.BlastStagger.Value, owner.Cast<Agents.Agent>(), null, gearCategoryId);
+        Blast.Damage(position, 0f, RocketLauncher.BlastRadius.Value, RocketLauncher.BlastDamage.Value, RocketLauncher.BlastEdgeFraction.Value,
+            RocketLauncher.BlastStagger.Value, owner.Cast<Agents.Agent>(), gearCategoryId, BurstFlash.LogName);
 
         // Quake/Doom rockets hurt whoever's standing in the blast - shooter, bots and teammates
         // alike - not just enemies: the game's own explosion-damage sweep (MASK_EXPLOSION_TARGETS is
-        // players and destructibles, not enemies - those are the AreaDamage.Apply above, with their
+        // players and destructibles, not enemies - those are the Blast.Damage above, with their
         // own falloff), blocked by world geometry. The shooter's game alone runs it, and that reaches
         // every player, not just the ones this game owns: a player's ExplosionDamage is the synced
         // damage base's (Dam_PlayerDamageBase/Local don't override it), which sends the explosion-

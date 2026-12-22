@@ -1,3 +1,4 @@
+using MindAttic.GTFO.Shared;
 using NUnit.Framework;
 
 namespace GTFO.EZ.AbsurdWeapons.Tests;
@@ -24,18 +25,18 @@ public class FormulasTests
     }
 
     [Test]
-    public void AreaFalloff_FullAtCenterEdgeShareAtRadius()
+    public void BlastFalloff_FullAtCenterEdgeShareAtRadius()
     {
-        Assert.That(Formulas.AreaFalloff(0f, 5f, 0.25f), Is.EqualTo(1f).Within(1e-6));
-        Assert.That(Formulas.AreaFalloff(5f, 5f, 0.25f), Is.EqualTo(0.25f).Within(1e-6));
-        Assert.That(Formulas.AreaFalloff(2.5f, 5f, 0.25f), Is.EqualTo(0.625f).Within(1e-6));
+        Assert.That(BlastFalloff.At(0f, 0f, 5f, 0.25f), Is.EqualTo(1f).Within(1e-6));
+        Assert.That(BlastFalloff.At(5f, 0f, 5f, 0.25f), Is.EqualTo(0.25f).Within(1e-6));
+        Assert.That(BlastFalloff.At(2.5f, 0f, 5f, 0.25f), Is.EqualTo(0.625f).Within(1e-6));
     }
 
     [Test]
-    public void AreaFalloff_ClampsOutsideTheRadius()
+    public void BlastFalloff_ClampsOutsideTheRadius()
     {
-        Assert.That(Formulas.AreaFalloff(9f, 5f, 0.4f), Is.EqualTo(0.4f).Within(1e-6));
-        Assert.That(Formulas.AreaFalloff(1f, 0f, 0.4f), Is.EqualTo(1f));
+        Assert.That(BlastFalloff.At(9f, 0f, 5f, 0.4f), Is.EqualTo(0.4f).Within(1e-6));
+        Assert.That(BlastFalloff.At(1f, 0f, 0f, 0.4f), Is.EqualTo(1f));
     }
 
     [Test]

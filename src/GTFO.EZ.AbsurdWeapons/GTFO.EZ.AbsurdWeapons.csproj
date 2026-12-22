@@ -60,6 +60,10 @@
     <Compile Include="..\..\external\GTFO.EZ.Shared\InfiniteToggles.cs" Link="Shared\InfiniteToggles.cs" />
     <Compile Include="..\..\external\GTFO.EZ.Shared\MessageHelper.cs" Link="Shared\MessageHelper.cs" />
     <Compile Include="..\..\external\GTFO.EZ.Shared\RemoteEvents.cs" Link="Shared\RemoteEvents.cs" />
+    <Compile Include="..\..\external\GTFO.EZ.Shared\Blast.cs" Link="Shared\Blast.cs" />
+    <Compile Include="..\..\external\GTFO.EZ.Shared\BlastFalloff.cs" Link="Shared\BlastFalloff.cs" />
+    <Compile Include="..\..\external\GTFO.EZ.Shared\DataBlockCopy.cs" Link="Shared\DataBlockCopy.cs" />
+    <Compile Include="..\..\external\GTFO.EZ.Shared\ModdedName.cs" Link="Shared\ModdedName.cs" />
   </ItemGroup>
 
 </Project>

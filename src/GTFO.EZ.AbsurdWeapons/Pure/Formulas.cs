@@ -17,15 +17,6 @@ internal static class Formulas
     internal static bool IsFirstHitOfSwing(float now, float lastBurstTime, float swingSeconds) =>
         now - lastBurstTime >= swingSeconds;
 
-    // Area damage at `distance` from the center: full at the center, falling linearly to
-    // `edgeFraction` of it at `radius`.
-    internal static float AreaFalloff(float distance, float radius, float edgeFraction)
-    {
-        if (radius <= 0f) return 1f;
-        var t = Math.Clamp(distance / radius, 0f, 1f);
-        return 1f + (edgeFraction - 1f) * t;
-    }
-
     // Chain lightning: the damage of strike `index` (0 = the first target), each jump `falloff` of
     // the one before.
     internal static float ChainStrikeDamage(float firstDamage, float falloff, int index) =>

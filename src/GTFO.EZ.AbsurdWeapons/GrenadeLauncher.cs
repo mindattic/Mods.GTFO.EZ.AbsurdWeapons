@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using AK;
 using AssetShards;
 using BepInEx.Configuration;
-using FX_EffectSystem;
 using GTFO.API;
 using MindAttic.GTFO.Shared;
 using Il2CppInterop.Runtime.Attributes;
@@ -232,7 +231,7 @@ internal sealed class LauncherGrenade : MonoBehaviour
         }
         else if (!selfDetonated.Remove(id))
         {
-            Explosion.Show(position); // it never arrived here; still show the blast
+            BurstFlash.Explosion(position); // it never arrived here; still show the blast
         }
     }
 
@@ -359,13 +358,13 @@ internal sealed class LauncherGrenade : MonoBehaviour
         {
             // A teammate's copy: if this was its own fuse, the shooter's message is still coming.
             if (!fromMessage) selfDetonated.Add(id);
-            Explosion.Show(position);
+            BurstFlash.Explosion(position);
             return;
         }
         GrenadeLauncher.SendDetonate(id, position);
-        Explosion.Show(position);
-        AreaDamage.Apply(position, GrenadeLauncher.BlastRadius.Value, GrenadeLauncher.BlastDamage.Value, GrenadeLauncher.BlastEdgeFraction.Value,
-            GrenadeLauncher.BlastStagger.Value, owner.Cast<Agents.Agent>(), null, gearCategoryId);
+        BurstFlash.Explosion(position);
+        Blast.Damage(position, 0f, GrenadeLauncher.BlastRadius.Value, GrenadeLauncher.BlastDamage.Value, GrenadeLauncher.BlastEdgeFraction.Value,
+            GrenadeLauncher.BlastStagger.Value, owner.Cast<Agents.Agent>(), gearCategoryId, BurstFlash.LogName);
     }
 
     // The lock melter's meshes, copied onto the grenade - just the look, none of the prefab's
@@ -420,39 +419,4 @@ internal sealed class LauncherGrenade : MonoBehaviour
     private static Material LedMaterial() =>
         ledMaterial != null ? ledMaterial // Unity's null: rebuilt if unloaded
             : ledMaterial = new Material(Shader.Find("Sprites/Default")) { color = FlashColor };
-}
-
-/// <summary>The blast's look and sound: the trip mine's explosion effect, a flash and the frag grenade bang.</summary>
-internal static class Explosion
-{
-    private const string TripMineExplosion = "Assets/AssetPrefabs/FX_Effects/FX_Tripmine.prefab";
-    private static FX_Pool? pool;
-    private static bool effectFailed, effectLogged;
-
-    internal static void Show(Vector3 position)
-    {
-        CellSound.Post(EVENTS.FRAGGRENADEEXPLODE, position);
-        BurstFlash.Spawn(position + Vector3.up * 0.3f, new Color(1f, 0.55f, 0.2f), 10f, 10f, 0.35f);
-        if (effectFailed) return;
-        try
-        {
-            if (pool == null) pool = MineDeployerInstance_Detonate_Explosive.s_explosionPool; // Unity null: destroyed at level cleanup
-            if (pool == null)
-            {
-                var prefab = AssetShardManager.GetLoadedAsset<GameObject>(TripMineExplosion);
-                if (prefab != null) pool = FX_Manager.GetEffectPool(prefab);
-            }
-            if (!effectLogged)
-            {
-                effectLogged = true;
-                Plugin.Logger.LogInfo($"GTFO.EZ.AbsurdWeapons grenade explosion effect: {(pool != null ? "trip mine explosion" : "none loaded (flash only)")}.");
-            }
-            pool?.AquireEffect()?.Play(null, position, Quaternion.identity);
-        }
-        catch (Exception e)
-        {
-            effectFailed = true;
-            Plugin.Logger.LogWarning($"GTFO.EZ.AbsurdWeapons grenade explosion effect unavailable: {e.Message}");
-        }
-    }
 }

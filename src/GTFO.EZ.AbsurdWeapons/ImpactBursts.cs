@@ -125,8 +125,8 @@ internal static class ImpactBursts
             }
             lastBurstTime = Time.time;
             var struck = burst.SparesStruckEnemy ? hitEnemy : null;
-            var caught = AreaDamage.Apply(center, burst.Radius, burst.Damage, burst.EdgeDamageFraction, burst.StaggerMulti,
-                owner.Cast<Agent>(), struck, data.gearCategoryId);
+            var caught = Blast.Damage(center, 0f, burst.Radius, burst.Damage, burst.EdgeDamageFraction, burst.StaggerMulti,
+                owner.Cast<Agent>(), data.gearCategoryId, BurstFlash.LogName, spared: struck);
 
             if (burst.KnockArea > 0f)
             {
@@ -156,8 +156,8 @@ internal static class ImpactBursts
     internal static void Release(ImpactBurst burst, PlayerAgent owner, Vector3 center, uint gearCategoryId)
     {
         lastBurstTime = Time.time;
-        var caught = AreaDamage.Apply(center, burst.Radius, burst.Damage, burst.EdgeDamageFraction, burst.StaggerMulti,
-            owner.Cast<Agent>(), null, gearCategoryId);
+        var caught = Blast.Damage(center, 0f, burst.Radius, burst.Damage, burst.EdgeDamageFraction, burst.StaggerMulti,
+            owner.Cast<Agent>(), gearCategoryId, BurstFlash.LogName);
         if (burst.KnockArea > 0f)
             foreach (var enemy in caught)
                 Knockback.Push(enemy, enemy.Position - center, burst.KnockArea, burst.SlamDamagePerMeter, owner, gearCategoryId);
@@ -178,53 +178,11 @@ internal static class ImpactBursts
     }
 }
 
-/// <summary>
-/// Damage and stagger to every living enemy within a radius that the center can see (not
-/// through walls), once each through its limb nearest the center. Uses the bullet damage path,
-/// so it syncs; call it only on the attacker's own game.
-/// </summary>
-internal static class AreaDamage
-{
-    internal static List<EnemyAgent> Apply(Vector3 center, float radius, float damage, float edgeDamageFraction, float staggerMulti,
-        Agent source, EnemyAgent? spared, uint gearCategoryId)
-    {
-        var caught = new List<EnemyAgent>();
-        var nearestLimb = new Dictionary<IntPtr, (Dam_EnemyDamageLimb Limb, Vector3 Point, float Distance)>();
-        foreach (var collider in Physics.OverlapSphere(center, radius, LayerManager.MASK_ENEMY_DAMAGABLE))
-        {
-            var limb = collider.GetComponent<Dam_EnemyDamageLimb>();
-            var enemy = limb?.m_base?.Owner;
-            if (limb == null || enemy == null || !enemy.Alive) continue;
-            if (spared != null && enemy.Pointer == spared.Pointer) continue;
-
-            var point = collider.ClosestPoint(center);
-            var distance = Vector3.Distance(center, point);
-            if (nearestLimb.TryGetValue(enemy.Pointer, out var known) && known.Distance <= distance) continue;
-            nearestLimb[enemy.Pointer] = (limb, point, distance);
-        }
-
-        // Lifted slightly off the floor so a low wall edge doesn't block the whole burst - but never
-        // up into a ceiling just above (a blast under it would then see the floor above).
-        var lift = Physics.Raycast(center, Vector3.up, out var roof, 0.25f, LayerManager.MASK_WORLD) ? Mathf.Max(0f, roof.distance - 0.05f) : 0.2f;
-        var from = center + Vector3.up * lift;
-        foreach (var (limb, point, distance) in nearestLimb.Values)
-        {
-            if (Physics.Linecast(from, point, LayerManager.MASK_WORLD)) continue;
-
-            var falloff = Formulas.AreaFalloff(distance, radius, edgeDamageFraction);
-            var direction = (point - center).sqrMagnitude > 0.0001f ? (point - center).normalized : Vector3.up;
-            limb.BulletDamage(damage * falloff, source, point, direction, -direction,
-                allowDirectionalBonus: false, staggerMulti, 1f, gearCategoryId);
-            if (limb.m_base?.Owner != null) caught.Add(limb.m_base.Owner);
-        }
-        LockDamage.Radius(center, radius, damage, source);
-        return caught;
-    }
-}
-
 /// <summary>A short flash of the game's own light type at an impact, fading out.</summary>
 internal sealed class BurstFlash : MonoBehaviour
 {
+    internal const string LogName = "GTFO.EZ.AbsurdWeapons"; // how Shared's Blast names this mod in the log
+
     private EffectLight light = null!;
     private float peak, duration, elapsed;
 
@@ -250,6 +208,14 @@ internal sealed class BurstFlash : MonoBehaviour
         flash.light.Range = range;
         flash.light.Intensity = intensity;
         flash.light.enabled = true;
+    }
+
+    // A grenade or rocket going off: this mod's orange flash with Shared's bang and explosion effect.
+    [HideFromIl2Cpp]
+    internal static void Explosion(Vector3 position)
+    {
+        Spawn(position + Vector3.up * 0.3f, new Color(1f, 0.55f, 0.2f), 10f, 10f, 0.35f);
+        Blast.Show(position, LogName);
     }
 
     private void Update()

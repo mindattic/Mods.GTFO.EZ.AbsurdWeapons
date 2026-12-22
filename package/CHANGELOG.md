@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **One blast for the family (G.AWPN-T274).** Grenades, rockets, hammer bursts, the seeker shock and the
+  Tentacle Cannon's lock grab now run on GTFO.EZ.Shared's `Blast` (pinned at ad2d574), and so do datablock
+  cloning and the ` (!)` name mark. Damage, falloff, stagger and looks are unchanged.
+
 ## 21.0.0
 
 - **Bug fix (G.AWPN-T236, for GTFO.EZ's G.EZ-T125 config sync):** a weapon switched off with its

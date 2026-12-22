@@ -19,6 +19,8 @@
        assemblies, these files don't. -->
   <ItemGroup>
     <Compile Include="..\..\src\GTFO.EZ.AbsurdWeapons\Pure\*.cs" Link="Pure\%(Filename)%(Extension)" />
+    <Compile Include="..\..\external\GTFO.EZ.Shared\BlastFalloff.cs" Link="Shared\BlastFalloff.cs" />
+    <Compile Include="..\..\external\GTFO.EZ.Shared\ModdedName.cs" Link="Shared\ModdedName.cs" />
   </ItemGroup>
 
 </Project>

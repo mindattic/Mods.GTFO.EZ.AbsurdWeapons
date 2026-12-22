@@ -3,8 +3,10 @@ using BepInEx.Configuration;
 using GameData;
 using HarmonyLib;
 using Localization;
+using MindAttic.GTFO.Shared;
 using UnityEngine;
 using static GTFO.EZ.AbsurdWeapons.DataBlocks;
+using static MindAttic.GTFO.Shared.DataBlockCopy;
 
 namespace GTFO.EZ.AbsurdWeapons;
 
@@ -170,7 +172,7 @@ internal static class GunInjector
     {
         var sourceCategory = Lookup<GearCategoryDataBlock>("GlueGun");
         var sourceGear = Lookup<PlayerOfflineGearDataBlock>("Glue_distance");
-        var gearJson = RewriteGearJson(sourceGear.GearJSON, sourceCategory.persistentID, id, DisplayName(name));
+        var gearJson = RewriteGearJson(sourceGear.GearJSON, sourceCategory.persistentID, id, ModdedName.Mark(name));
         if (gearJson == null)
         {
             Plugin.Logger.LogError($"GTFO.EZ.AbsurdWeapons: couldn't find category {sourceCategory.persistentID} in '{sourceGear.name}' gear JSON - not adding the {name}.");
@@ -181,7 +183,7 @@ internal static class GunInjector
         var category = Clone(sourceCategory);
         category.persistentID = id;
         category.name = blockName;
-        category.PublicName = new LocalizedText { Id = 0, UntranslatedText = DisplayName(name) };
+        category.PublicName = new LocalizedText { Id = 0, UntranslatedText = ModdedName.Mark(name) };
         category.Description = new LocalizedText { Id = 0, UntranslatedText = description };
 
         var gear = Clone(sourceGear);
@@ -607,7 +609,7 @@ internal static class GunInjector
     private static void Register(string name, uint id, ArchetypeDataBlock archetype, GearCategoryDataBlock sourceCategory,
         PlayerOfflineGearDataBlock modelGear, string description)
     {
-        var gearJson = RewriteGearJson(modelGear.GearJSON, sourceCategory.persistentID, id, DisplayName(name));
+        var gearJson = RewriteGearJson(modelGear.GearJSON, sourceCategory.persistentID, id, ModdedName.Mark(name));
         if (gearJson == null)
         {
             Plugin.Logger.LogError($"GTFO.EZ.AbsurdWeapons: couldn't find category {sourceCategory.persistentID} in '{modelGear.name}' gear JSON - not adding the {name}.");
@@ -618,7 +620,7 @@ internal static class GunInjector
         var blockName = name.Replace(" ", "");
         archetype.persistentID = id;
         archetype.name = blockName;
-        archetype.PublicName = new LocalizedText { Id = 0, UntranslatedText = DisplayName(name) };
+        archetype.PublicName = new LocalizedText { Id = 0, UntranslatedText = ModdedName.Mark(name) };
         // No gun of ours charges up before firing or cools down after: a stat source like the Omneco
         // LRG HEL (the Plasma Pistol/Rifle's) carries a charge-up that would otherwise come along.
         archetype.SpecialChargetupTime = 0f;
@@ -632,7 +634,7 @@ internal static class GunInjector
         category.BurstArchetype = id;
         category.AutoArchetype = id;
         category.SemiBurstArchetype = id;
-        category.PublicName = new LocalizedText { Id = 0, UntranslatedText = DisplayName(name) };
+        category.PublicName = new LocalizedText { Id = 0, UntranslatedText = ModdedName.Mark(name) };
         category.Description = new LocalizedText { Id = 0, UntranslatedText = description };
 
         var gear = Clone(modelGear);

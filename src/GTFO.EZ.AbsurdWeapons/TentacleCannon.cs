@@ -464,7 +464,7 @@ internal sealed class TentacleLash : MonoBehaviour
         if (enemy == null)
         {
             // Grabbed a door lock instead.
-            LockDamage.Radius(end, 0.5f, damage, owner.Cast<Agent>());
+            Blast.Locks(end, 0.5f, damage, owner.Cast<Agent>(), BurstFlash.LogName);
             return;
         }
         if (!enemy.Alive) return;

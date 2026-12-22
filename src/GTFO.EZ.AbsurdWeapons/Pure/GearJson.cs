@@ -11,10 +11,6 @@ namespace GTFO.EZ.AbsurdWeapons;
 /// </summary>
 internal static class GearJson
 {
-    // What players see in the loadout and HUD: the weapon's name marked "(!)" so it reads as
-    // modded, not vanilla. Block names (lookup keys) stay unmarked.
-    internal static string DisplayName(string name) => name + " (!)";
-
     // The value of one component, or null if the packet doesn't have it.
     internal static uint? Component(string json, int component)
     {

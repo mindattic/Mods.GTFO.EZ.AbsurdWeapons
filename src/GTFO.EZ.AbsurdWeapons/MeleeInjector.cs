@@ -4,7 +4,9 @@ using BepInEx.Configuration;
 using GameData;
 using HarmonyLib;
 using Localization;
+using MindAttic.GTFO.Shared;
 using static GTFO.EZ.AbsurdWeapons.DataBlocks;
+using static MindAttic.GTFO.Shared.DataBlockCopy;
 
 namespace GTFO.EZ.AbsurdWeapons;
 
@@ -279,7 +281,7 @@ internal static class MeleeInjector
     private static void Register(string name, uint id, MeleeArchetypeDataBlock archetype, GearCategoryDataBlock category,
         uint modelCategoryId, PlayerOfflineGearDataBlock modelGear, string description)
     {
-        var gearJson = RewriteGearJson(modelGear.GearJSON, modelCategoryId, id, DisplayName(name));
+        var gearJson = RewriteGearJson(modelGear.GearJSON, modelCategoryId, id, ModdedName.Mark(name));
         if (gearJson == null)
         {
             Plugin.Logger.LogError($"GTFO.EZ.AbsurdWeapons: couldn't find category {modelCategoryId} in '{modelGear.name}' gear JSON - not adding the {name}.");
@@ -290,14 +292,14 @@ internal static class MeleeInjector
         var blockName = name.Replace(" ", "");
         archetype.persistentID = id;
         archetype.name = blockName;
-        archetype.PublicName = DisplayName(name);
+        archetype.PublicName = ModdedName.Mark(name);
 
         category.persistentID = id;
         category.name = "Melee" + blockName;
         category.MeleeArchetype = id;
         // Fresh instances: the cloned PublicName/Description still point at the source weapon's,
         // and editing those would rename it too.
-        category.PublicName = new LocalizedText { Id = 0, UntranslatedText = DisplayName(name) };
+        category.PublicName = new LocalizedText { Id = 0, UntranslatedText = ModdedName.Mark(name) };
         category.Description = new LocalizedText { Id = 0, UntranslatedText = description };
 
         var gear = Clone(modelGear);

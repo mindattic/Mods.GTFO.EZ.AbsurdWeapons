@@ -4,6 +4,7 @@ using Agents;
 using Enemies;
 using FX_EffectSystem;
 using Il2CppInterop.Runtime.Attributes;
+using MindAttic.GTFO.Shared;
 using Player;
 using UnityEngine;
 
@@ -263,8 +264,8 @@ internal sealed class SeekerProjectile : MonoBehaviour
             if (kind.BlastRadius > 0f)
             {
                 // Just off the surface: a blast centred exactly on a wall or door can see through it.
-                AreaDamage.Apply(hit.point + hit.normal * HitRadius, kind.BlastRadius, kind.BlastDamage, 0.4f, kind.BlastStagger,
-                    source, spared: enemy, gearCategoryId);
+                Blast.Damage(hit.point + hit.normal * HitRadius, 0f, kind.BlastRadius, kind.BlastDamage, 0.4f, kind.BlastStagger,
+                    source, gearCategoryId, BurstFlash.LogName, spared: enemy);
             }
         }
 

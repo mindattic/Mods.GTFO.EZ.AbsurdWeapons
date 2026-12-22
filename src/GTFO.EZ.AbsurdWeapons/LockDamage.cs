@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Agents;
 using LevelGeneration;
+using MindAttic.GTFO.Shared;
 using UnityEngine;
 
 namespace GTFO.EZ.AbsurdWeapons;
@@ -9,7 +10,7 @@ namespace GTFO.EZ.AbsurdWeapons;
 /// <summary>
 /// Door locks (padlocks): vanilla bullets and swings break them through <see cref="LG_WeakLockDamage"/>,
 /// but this mod's weapons only look for enemy limbs, so without this they pass a lock by. Call it
-/// only on the attacker's own game, same as the enemy damage.
+/// only on the attacker's own game, same as the enemy damage. (A blast's locks are Shared's <see cref="Blast.Locks"/>.)
 /// </summary>
 internal static class LockDamage
 {
@@ -31,23 +32,6 @@ internal static class LockDamage
         {
             var target = hit.collider.GetComponentInParent<LG_WeakLockDamage>();
             if (target != null && struck.Add(target.Pointer)) Hit(target, damage, source, hit.point, direction, hit.normal);
-        }
-    }
-
-    // Every lock within `radius` of `center` that it can see, once each - for a blast.
-    internal static void Radius(Vector3 center, float radius, float damage, Agent source)
-    {
-        var struck = new HashSet<IntPtr>();
-        foreach (var collider in Physics.OverlapSphere(center, radius, ~0, QueryTriggerInteraction.Collide))
-        {
-            var target = collider.GetComponentInParent<LG_WeakLockDamage>();
-            if (target == null || !struck.Add(target.Pointer)) continue;
-            var point = collider.ClosestPoint(center);
-            // The lock's own door is world geometry, so only a wall well short of the lock blocks it.
-            var line = point - center;
-            if (line.magnitude > 0.5f && Physics.Raycast(center, line.normalized, line.magnitude - 0.4f, LayerManager.MASK_WORLD)) continue;
-            var direction = line.sqrMagnitude > 0.0001f ? line.normalized : Vector3.forward;
-            Hit(target, damage, source, point, direction, -direction);
         }
     }
 

@@ -144,7 +144,7 @@ GameDataInit.Initialize (game boot)
 `MeleeInjector` and `GunInjector` build each weapon as three cloned blocks (archetype, gear category,
 offline gear) at a fixed id. Every block for a weapon uses that weapon's id. The offline gear's JSON is
 rewritten to point at the new category and renamed; the name gets its "(!)" marker from
-`DataBlocks.DisplayName`, while block names stay unmarked. The model's own gear entry also decides the
+Shared's `ModdedName.Mark`, while block names stay unmarked. The model's own gear entry also decides the
 inventory slot.
 
 | Weapon | Id | Archetype from | Category from | Model (gear) from | Changes |
@@ -217,7 +217,7 @@ Vanilla `ProjectileTargeting` homes onto and damages players only, so it can't b
   (`Tint`: its light, trail, particle start colors and every `Color` slot of every material).
   `Homing = false`, so it flies straight from the barrel at the crosshair point at `BallSpeed` 57.2 m/s
   (twice Doom's). Each hit rolls `DamageScale` x 1d`DamageDie` (5 x 1d8), and every impact adds a
-  `BlastRadius` 1.75 m `AreaDamage` shock (sparing the enemy hit directly) with a blue flash and
+  `BlastRadius` 1.75 m `Blast.Damage` shock (sparing the enemy hit directly) with a blue flash and
   `Impact_Electronics` sparks. Lifetime 6 s.
 - **Hive** is Titanfall's Smart Pistol on a `SemiTargetingQuick` (the Hybrid's), full-auto.
   `SmartLock`: at the trigger, `NextLock` gathers living, visible enemies within `LockConeDegrees`
@@ -360,7 +360,7 @@ light.
   (reflect, x0.5, settle on floors). The look is the lock melter's meshes copied from its loaded prefab
   (no scripts), else a capsule. A red `EffectLight` and dot blink from about 2 to 16 a second, beeping
   `DEPLOYER_BEEP_TARGET_ACQUIRED` while the blink is still slow; bounces play `FRAGGRENADEBOUNCE`.
-- **Blast:** at 2.5 s (or on an enemy, teammate or bot) `AreaDamage.Apply` (5.2 m, 75 falling to 33%,
+- **Blast:** at 2.5 s (or on an enemy, teammate or bot) Shared's `Blast.Damage` (5.2 m, 75 falling to 33%,
   x5 stagger) on the shooter's game, the trip mine's explosion effect (`FX_Tripmine` pool), a
   `BurstFlash` and `FRAGGRENADEEXPLODE`. Teammates get launch (`...GrenadeLaunch.v2`, carrying the
   shooter's `Gravity`, `GrenadeBounciness` and `FuseSeconds`) and detonate messages; their copies fly
@@ -380,7 +380,7 @@ light.
   a puff every 0.75 m for the first 6 m so it reads as one continuous trail, thinning out to the
   sparse far look (a puff every 0.4 s of flight, 1.5 m behind it) by 20 m. On the shooter's game it sphere-casts
   for the first enemy, wall, teammate or bot in its way (never the shooter; `ProjectileHits`).
-- **Blast:** the Grenade Launcher's blast code (`AreaDamage`, `Explosion`) - `BlastDamage` 110 at the
+- **Blast:** the Grenade Launcher's blast code (Shared's `Blast`, `BurstFlash.Explosion`) - `BlastDamage` 110 at the
   center, falling to `BlastEdgeFraction` (a third) at `BlastRadius` 5.2 m, `BlastStagger` x5 - plus the
   game's own `DamageUtil.DoExplosionDamage`, so the blast also catches nearby players, the shooter
   included. It runs on the shooter's game only, and that reaches every player: a player's
@@ -634,7 +634,7 @@ src/GTFO.EZ.AbsurdWeapons/       the plugin project (BepInEx/Il2Cpp - needs the 
   Pure/GearJson.cs      gear-JSON reading/rewriting (no game types; unit tested)
   Pure/Formulas.cs      the weapons' numbers (no game types; unit tested)
   Plugin.cs             entry point: config, Il2Cpp type registration, network events, Harmony
-  DataBlocks.cs         shared clone / lookup / gear-JSON rewrite helpers
+  DataBlocks.cs         lookup, registered categories and gear-JSON rewrite helpers
   MeleeInjector.cs      melee datablocks (Katana, Mjolnir, Warhammer, Shadow Dagger)
   GunInjector.cs        gun and tool datablocks, holds, kickless recoil
   BladeStretcher.cs     blade / head scaling on model spawn
@@ -667,7 +667,8 @@ src/GTFO.EZ.AbsurdWeapons/       the plugin project (BepInEx/Il2Cpp - needs the 
   Sounds.cs             per-weapon sound choices, vanilla shot audio suppression, loop sounds
   ConfigMigrations.cs   one-time moves of a changed default onto configs still sitting on the old one
   Shared/               linked from external/GTFO.EZ.Shared (a git submodule; change it there): SharedOwner,
-                        the Insert/Delete toggles, MessageHelper and RemoteEvents (throw-safe network events)
+                        the Insert/Delete toggles, MessageHelper, RemoteEvents (throw-safe network events),
+                        Blast and BlastFalloff (area damage, door locks, explosion), DataBlockCopy, ModdedName
 package/                exactly what ships to Thunderstore / gets zipped for sharing
   manifest.json         Thunderstore package name is "GtfoEZAbsurdWeapons" (no period allowed there)
   README.md             becomes the Thunderstore page
