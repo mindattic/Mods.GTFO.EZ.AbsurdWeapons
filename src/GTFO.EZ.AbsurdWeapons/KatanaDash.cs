@@ -8,6 +8,8 @@ using HarmonyLib;
 using Il2CppInterop.Runtime.Attributes;
 using Player;
 using UnityEngine;
+using static GTFO.EZ.AbsurdWeapons.DataBlocks;
+using static MindAttic.GTFO.Shared.DataBlockCopy;
 
 namespace GTFO.EZ.AbsurdWeapons;
 
@@ -216,5 +218,30 @@ internal sealed class DashRunner : MonoBehaviour
             limb.BulletDamage(damage, owner.Cast<Agent>(), collider.ClosestPoint(center), direction, -direction,
                 allowDirectionalBonus: false, KatanaDash.SlashStagger.Value, 1f, gearCategoryId);
         }
+    }
+}
+
+/// <summary>What the Katana is built from.</summary>
+internal static class KatanaRecipe
+{
+    // The Mastaba Fixed Blade's blade is a separate part, so BladeStretcher sizes just the blade
+    // (see WeaponSettings) and the grip stays knife-sized.
+    // A katana with a ~1.85 m blade (a real one's is ~70 cm). The bat's wide swings, and it cuts through every
+    // enemy in the arc. The full-charge dash is runtime (KatanaDash).
+    internal static void Add(string name, uint id)
+    {
+        var bat = Lookup<MeleeArchetypeDataBlock>("Bat");
+        var batCategory = Lookup<GearCategoryDataBlock>("MeleeBat");
+        var knifeCategory = Lookup<GearCategoryDataBlock>("MeleeKnife");
+        var mastaba = Lookup<PlayerOfflineGearDataBlock>("Knife");
+
+        var archetype = Clone(bat);
+        archetype.LightAttackDamage = 4f;       // bat 3
+        archetype.ChargedAttackDamage = 14f;    // bat 12
+        archetype.CameraDamageRayLength = 3.5f; // bat 1.75; reaches the tip of its ~1.85 m blade
+        archetype.CanHitMultipleEnemies = true;
+
+        MeleeInjector.Register(name, id, archetype, batCategory, knifeCategory.persistentID, mastaba,
+            "A Japanese long sword swung in wide two-handed arcs, cutting through everything in its path. Release a full charge to dash forward, slashing all you pass.");
     }
 }

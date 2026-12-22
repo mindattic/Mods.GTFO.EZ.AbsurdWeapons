@@ -5,6 +5,7 @@ using AssetShards;
 using BepInEx.Configuration;
 using Feedback;
 using FX_EffectSystem;
+using GameData;
 using Gear;
 using GTFO.API;
 using HarmonyLib;
@@ -12,6 +13,9 @@ using Il2CppInterop.Runtime.Attributes;
 using MindAttic.GTFO.Shared;
 using Player;
 using UnityEngine;
+using static GTFO.EZ.AbsurdWeapons.DataBlocks;
+using static GTFO.EZ.AbsurdWeapons.GunInjector;
+using static MindAttic.GTFO.Shared.DataBlockCopy;
 
 namespace GTFO.EZ.AbsurdWeapons;
 
@@ -22,7 +26,7 @@ internal sealed record LaserKind(byte Id, uint GunId, float Range, float Width);
 /// The Laser Pistol and Laser Rifle: one continuous beam, drawn with the trip mine's own laser
 /// material, from the barrel to whatever the crosshair is on, held for as long as the trigger is.
 /// They don't shoot: the gun never fires (no bullets, muzzle flash, brass or kick); a steady hold that
-/// never relaxes keeps it raised at hip height (GunInjector.AddSteadyHold). <see cref="LaserDriver"/> reads the trigger instead and, while it's held,
+/// never relaxes keeps it raised at hip height (LaserRecipe.AddSteadyHold). <see cref="LaserDriver"/> reads the trigger instead and, while it's held,
 /// burns whatever enemy the beam's end is on every ShotDelay seconds (through the enemy limb's
 /// normal bullet path, so it syncs). The beam follows the gun every frame; where it lands it burns
 /// and sparks. Teammates are sent each tick and see the same beam.
@@ -456,5 +460,92 @@ internal sealed class LaserDriver : MonoBehaviour
             Plugin.Logger.LogError($"GTFO.EZ.AbsurdWeapons laser driver failed: {e.Message}");
             nextTick = Time.time + 1f;
         }
+    }
+}
+
+/// <summary>What the Laser Pistol and Rifle are built from: both share one set of stats, the model only decides the look and hold.</summary>
+internal static class LaserRecipe
+{
+    private const string Description = "A continuous laser beam, like a trip mine's: it burns whatever it's held on, out to 70 metres, for as long as you hold it there.";
+
+    internal static ConfigEntry<float> Damage = null!, ShotDelay = null!;
+    internal static ConfigEntry<int> ClipSize = null!;
+    internal static ConfigEntry<bool> PistolEnabled = null!, RifleEnabled = null!;
+
+    internal static void Bind(ConfigFile config)
+    {
+        Damage = config.Bind("Laser Guns", "Damage", 2f, "Damage per tick (20 ticks a second).");
+        ShotDelay = config.Bind("Laser Guns", "ShotDelay", 0.05f, "Seconds between ticks.");
+        ClipSize = config.Bind("Laser Guns", "ClipSize", 100, "Magazine size.");
+        PistolEnabled = config.Bind("Laser Guns", "Laser Pistol Enabled", true, "Adds the Laser Pistol (main slot) to the loadout screen (it stays registered either way, so lobbies agree on which weapons exist).");
+        RifleEnabled = config.Bind("Laser Guns", "Laser Rifle Enabled", true, "Adds the Laser Rifle (special slot) to the loadout screen (it stays registered either way, so lobbies agree on which weapons exist).");
+    }
+
+    internal static GunRecipe[] Guns => new GunRecipe[]
+    {
+        new("Laser Pistol", LaserPistolId, PistolEnabled, (name, id) => Add(name, id,
+            "Pistolauto", // Raptus Treffen 2: full-auto pistol, no sight, main slot
+            48),          // held low (ItemFPSSettings "Pistol_Chunky", 10 cm down) so the beam is visible
+            Damage, ShotDelay, ClipSize),
+        // Accrat ND6, no animated parts, forced into the special slot (it's a main-slot SMG in vanilla)
+        new("Laser Rifle", LaserRifleId, RifleEnabled, (name, id) => Add(name, id, "SMGHeavyAuto", null, forceSpecialSlot: true), Damage, ShotDelay, ClipSize),
+    };
+
+    // A laser beam gun (LaserGuns) on the given model: forced full-auto at 20 ticks a second - every
+    // tick burns 2 into whatever the beam is on - with no spread and no recoil.
+    // Stats come from the Drekker DEL P1. `hold`, if given, replaces the model's first-person hold.
+    // `forceSpecialSlot`: the Accrat ND6 (SMGHeavyAuto) is actually a main-slot SMG in vanilla - its
+    // gear category's own BaseItem decides the loadout slot - so swap that BaseItem for the special
+    // slot's one to put the Laser Rifle there despite the model it's borrowed for its look.
+    private static void Add(string name, uint id, string model, uint? hold, bool forceSpecialSlot = false)
+    {
+        var source = Lookup<PlayerOfflineGearDataBlock>(model);
+        var gear = WithHold(source, AddSteadyHold(name, id, source, hold));
+        var archetype = StatsFrom("Precision_Rifle");
+        archetype.FireMode = eWeaponFireMode.Auto;
+        archetype.ShotgunBulletCount = 1;
+        archetype.Damage = Damage.Value;
+        archetype.ShotDelay = ShotDelay.Value;
+        SetClipSize(archetype, ClipSize.Value);
+        archetype.HipFireSpread = 0f;
+        archetype.AimSpread = 0f;
+        archetype.ShellCasingSize = 0f; // a beam, not bullets: no brass ejected
+        archetype.RecoilDataID = AddKicklessRecoil(name, id, archetype.RecoilDataID);
+        var category = CategoryOf(gear);
+        if (forceSpecialSlot)
+        {
+            // Both places the slot is read from: the category's BaseItem and the gear JSON's own
+            // BaseItem component (3). Changing only the category left the gear claiming the main
+            // slot while its category claimed special, and that mismatch could cost a whole slot
+            // its weapon list in the loadout.
+            var special = Lookup<ItemDataBlock>("GEAR_Bulletweapon_Special").persistentID;
+            category = Clone(category);
+            category.BaseItem = special;
+            gear = Clone(gear);
+            gear.GearJSON = SetGearComponent(gear.GearJSON, 3, special);
+        }
+        Register(name, id, archetype, category, gear, Description);
+    }
+
+    // The laser guns' hold: the model's own (or `hold`), but never relaxed - so it sits at hip-fire
+    // height the whole time, as a gun being fired does - and with no recoil animation. The lasers
+    // never fire (their beam is trigger-driven), so this is what keeps them raised, kick-free.
+    // Registered at the gun's id; returns the hold id to use (the source's if that id is taken).
+    private static uint? AddSteadyHold(string name, uint id, PlayerOfflineGearDataBlock gear, uint? hold)
+    {
+        var sourceId = hold ?? GearJson.Component(gear.GearJSON, 4);
+        var source = sourceId.HasValue ? GameDataBlockBase<ItemFPSSettingsDataBlock>.GetBlock(sourceId.Value) : null;
+        if (source == null || GameDataBlockBase<ItemFPSSettingsDataBlock>.HasBlock(id))
+        {
+            Plugin.Logger.LogWarning($"GTFO.EZ.AbsurdWeapons: couldn't give the {name} its steady hold - it keeps its model's.");
+            return hold;
+        }
+        var steady = Clone(source);
+        steady.persistentID = id;
+        steady.name = name.Replace(" ", "") + "_Steady";
+        steady.canRelax = false;    // always up at hip height
+        steady.RecoilAnimation = 0; // no kick animation
+        GameDataBlockBase<ItemFPSSettingsDataBlock>.AddBlock(steady, -1);
+        return id;
     }
 }

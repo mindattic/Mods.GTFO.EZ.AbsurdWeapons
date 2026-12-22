@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Agents;
 using BepInEx.Configuration;
 using Enemies;
+using GameData;
 using Gear;
 using GTFO.API;
 using MindAttic.GTFO.Shared;
@@ -11,6 +12,8 @@ using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using Il2CppInterop.Runtime.Attributes;
 using Player;
 using UnityEngine;
+using static GTFO.EZ.AbsurdWeapons.DataBlocks;
+using static MindAttic.GTFO.Shared.DataBlockCopy;
 
 namespace GTFO.EZ.AbsurdWeapons;
 
@@ -518,5 +521,21 @@ internal sealed class StealthVisuals : MonoBehaviour
                 Destroy(ghost);
             }
         }
+    }
+}
+
+/// <summary>What the Shadow Dagger is built from.</summary>
+internal static class ShadowDaggerRecipe
+{
+    internal static void Add(string name, uint id)
+    {
+        var knife = Lookup<MeleeArchetypeDataBlock>("Knife");
+        var knifeCategory = Lookup<GearCategoryDataBlock>("MeleeKnife");
+        var mastaba = Lookup<PlayerOfflineGearDataBlock>("Knife"); // Mastaba Fixed Blade, normal size
+
+        // The knife, with stabs 2.5x as fast (WeaponSettings); what it does on a hit is runtime (Stealth).
+        var archetype = Clone(knife);
+        MeleeInjector.Register(name, id, archetype, knifeCategory, knifeCategory.persistentID, mastaba,
+            $"Strike from the shadows. A fully charged hit makes you vanish for {Stealth.Seconds.Value:0.##} seconds: no enemy can see, hear or chase you. Kills while hidden sharpen the blade.");
     }
 }

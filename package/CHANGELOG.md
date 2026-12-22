@@ -5,6 +5,8 @@
 - **Bug fix (G.AWPN-T289):** a Tentacle Cannon tentacle lashing out with no target could land on a dead
   enemy and do nothing, even with a living enemy or a door lock right beside it. It now passes over the
   dead.
+- **Each weapon is defined in its own file (G.AWPN-T283),** and all of them enter the game through one
+  shared step. Weapons, stats, settings and ids are unchanged.
 - **One blast for the family (G.AWPN-T274).** Grenades, rockets, hammer bursts, the seeker shock and the
   Tentacle Cannon's lock grab now run on GTFO.EZ.Shared's `Blast` (pinned at ad2d574), and so do datablock
   cloning and the ` (!)` name mark. Damage, falloff, stagger and looks are unchanged.

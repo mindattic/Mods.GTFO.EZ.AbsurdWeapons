@@ -2,10 +2,14 @@ using System;
 using System.Collections.Generic;
 using BepInEx.Configuration;
 using Enemies;
+using GameData;
 using Gear;
 using Il2CppInterop.Runtime.Attributes;
 using Player;
 using UnityEngine;
+using static GTFO.EZ.AbsurdWeapons.DataBlocks;
+using static GTFO.EZ.AbsurdWeapons.GunInjector;
+using static MindAttic.GTFO.Shared.DataBlockCopy;
 
 namespace GTFO.EZ.AbsurdWeapons;
 
@@ -163,5 +167,47 @@ internal sealed class HiveLocks : MonoBehaviour
     {
         if (tracks.Count == 0) return;
         foreach (var key in new List<IntPtr>(tracks.Keys)) Drop(key);
+    }
+}
+
+/// <summary>What the Hive Pistol and Rifle are built from: both share one set of stats, the model only decides the look and hold.</summary>
+internal static class HiveRecipe
+{
+    private const string Description = "A smart gun: locks onto the enemies around your crosshair and curves a fast stream of rounds onto them.";
+
+    internal static ConfigEntry<float> Damage = null!, ShotDelay = null!;
+    internal static ConfigEntry<int> ClipSize = null!;
+    internal static ConfigEntry<bool> PistolEnabled = null!, RifleEnabled = null!;
+
+    internal static void Bind(ConfigFile config)
+    {
+        Damage = config.Bind("Hive Guns", "Damage", 1f, "Damage per round.");
+        ShotDelay = config.Bind("Hive Guns", "ShotDelay", 0.09f, "Seconds between rounds.");
+        ClipSize = config.Bind("Hive Guns", "ClipSize", 30, "Magazine size.");
+        PistolEnabled = config.Bind("Hive Guns", "Hive Pistol Enabled", true, "Adds the Hive Pistol (main slot) to the loadout screen (it stays registered either way, so lobbies agree on which weapons exist).");
+        RifleEnabled = config.Bind("Hive Guns", "Hive Rifle Enabled", true, "Adds the Hive Rifle (special slot) to the loadout screen (it stays registered either way, so lobbies agree on which weapons exist).");
+    }
+
+    internal static GunRecipe[] Guns => new GunRecipe[]
+    {
+        new("Hive Pistol", HivePistolId, PistolEnabled, (name, id) => Add(name, id, "PistolSemi"), Damage, ShotDelay, ClipSize),  // Shelling S49, main slot
+        new("Hive Rifle", HiveRifleId, RifleEnabled, (name, id) => Add(name, id, "RifleHeavyAuto"), Damage, ShotDelay, ClipSize), // Malatack HXC, special slot
+    };
+
+    // A Titanfall-style smart gun on the given model: forced full-auto, no recoil; each round
+    // curves onto an enemy locked near the crosshair (SeekerKind.Hive; HiveLocks marks them). 1
+    // damage a round: they never miss, so it takes a stream of them to kill anything. Stats come
+    // from the Malatack HXC.
+    private static void Add(string name, uint id, string model)
+    {
+        var gear = Lookup<PlayerOfflineGearDataBlock>(model);
+        var archetype = StatsFrom("RifleHeavyAuto");
+        archetype.FireMode = eWeaponFireMode.Auto;
+        archetype.ShotgunBulletCount = 1;
+        archetype.Damage = Damage.Value;
+        archetype.ShotDelay = ShotDelay.Value;
+        SetClipSize(archetype, ClipSize.Value);
+        archetype.RecoilDataID = AddKicklessRecoil(name, id, archetype.RecoilDataID);
+        Register(name, id, archetype, CategoryOf(gear), gear, Description);
     }
 }

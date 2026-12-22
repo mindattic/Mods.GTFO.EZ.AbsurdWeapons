@@ -6,7 +6,7 @@ using HarmonyLib;
 namespace GTFO.EZ.AbsurdWeapons;
 
 /// <summary>
-/// Light- and charged-attack speed for melee weapons with their own tempo (MeleeInjector.WithTempo;
+/// Light- and charged-attack speed for melee weapons with their own tempo (MeleeInjector.ApplyTempo;
 /// built in: the Shadow Dagger stabs 2.5x as fast, the Katana's charged cut is 2x). The attack
 /// timings live in each weapon's copied animation set; this plays the first-person animation at the
 /// same pace during those attacks and back at normal speed otherwise. Charge-ups keep their timing,
@@ -18,11 +18,11 @@ internal static class SwordTempo
     internal static float SpeedFor(uint id) =>
         WeaponSettings.ForCategory(id) is { } s ? WeaponSettings.Or(s.LightAttackSpeed, s.BuiltInLightAttackSpeed) : 1f;
 
-    // The charged swing's pace (its release and hit; MeleeInjector.WithTempo).
+    // The charged swing's pace (its release and hit; MeleeInjector.ApplyTempo).
     internal static float ChargedSpeedFor(uint id) =>
         WeaponSettings.ForCategory(id) is { } s ? WeaponSettings.Or(s.ChargedAttackSpeed, s.BuiltInChargedAttackSpeed) : 1f;
 
-    // The paces each weapon's animation set was actually built with at startup (MeleeInjector.WithTempo).
+    // The paces each weapon's animation set was actually built with at startup (MeleeInjector.ApplyTempo).
     // The animation plays at these, not at the live config: the .cfg is re-read whenever a melee model
     // is built (BladeStretcher), so a speed edited mid-session would otherwise speed the animation up
     // while the swing's hit and damage timings stay at the startup pace until a restart.

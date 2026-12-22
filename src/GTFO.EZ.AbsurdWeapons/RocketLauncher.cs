@@ -2,12 +2,16 @@ using System;
 using System.Collections.Generic;
 using BepInEx.Configuration;
 using FX_EffectSystem;
+using GameData;
 using GTFO.API;
 using MindAttic.GTFO.Shared;
 using HarmonyLib;
 using Il2CppInterop.Runtime.Attributes;
 using Player;
 using UnityEngine;
+using static GTFO.EZ.AbsurdWeapons.DataBlocks;
+using static GTFO.EZ.AbsurdWeapons.GunInjector;
+using static MindAttic.GTFO.Shared.DataBlockCopy;
 
 namespace GTFO.EZ.AbsurdWeapons;
 
@@ -519,5 +523,40 @@ internal sealed class FallingSpark : MonoBehaviour
         velocity += Vector3.down * (Gravity * Time.deltaTime);
         transform.position += velocity * Time.deltaTime;
         light.Intensity = 2f * (1f - age / Lifetime);
+    }
+}
+
+/// <summary>What the Rocket Launcher is built from.</summary>
+internal static class RocketRecipe
+{
+    internal static ConfigEntry<bool> Enabled = null!;
+
+    internal static void Bind(ConfigFile config)
+    {
+        Enabled = config.Bind("Rocket Launcher", "Rocket Launcher Enabled", true, "Adds the Rocket Launcher to the loadout screen (it stays registered either way, so lobbies agree on which weapons exist).");
+    }
+
+    internal static GunRecipe Gun => new("Rocket Launcher", RocketLauncherId, Enabled, Add, RocketLauncher.BlastDamage, RocketLauncher.GunShotDelay, RocketLauncher.GunClipSize);
+
+    // The Buckland XDist2 (the Tentacle Cannon's own model), semi-auto: every shot is a rocket
+    // (RocketLauncher) that flies dead straight - no drop, no bounce - to the first thing in its
+    // way and blows up there, Quake 1's rocket launcher. Kept this model's own punchy kick, unlike
+    // the kickless guns above - a rocket launcher should thump.
+    private static void Add(string name, uint id)
+    {
+        var gear = Lookup<PlayerOfflineGearDataBlock>("ShotgunRanged");
+        var (category, archetype) = ModelSource(gear);
+        archetype.FireMode = eWeaponFireMode.Semi;
+        archetype.ShotgunBulletCount = 1;
+        archetype.ShotgunConeSize = 0;
+        archetype.ShotgunBulletSpread = 0;
+        archetype.Damage = RocketLauncher.BlastDamage.Value; // the blast's center damage, for the loadout screen
+        archetype.ShotDelay = RocketLauncher.GunShotDelay.Value;
+        SetClipSize(archetype, RocketLauncher.GunClipSize.Value);
+        archetype.HipFireSpread = 0f;
+        archetype.AimSpread = 0f;
+        archetype.ShellCasingSize = 0f; // a rocket, not a shell: no brass ejected
+        Register(name, id, archetype, category, gear,
+            "Quake 1's own rocket launcher: every shot is a rocket that flies dead straight out to the first thing in its way - no drop, no bounce - trailing sparks and dust, and blows it up in a blast that reaches everyone nearby.");
     }
 }

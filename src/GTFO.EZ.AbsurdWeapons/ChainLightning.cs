@@ -4,11 +4,15 @@ using Agents;
 using BepInEx.Configuration;
 using Enemies;
 using FX_EffectSystem;
+using GameData;
 using GTFO.API;
 using MindAttic.GTFO.Shared;
 using Il2CppInterop.Runtime.Attributes;
 using Player;
 using UnityEngine;
+using static GTFO.EZ.AbsurdWeapons.DataBlocks;
+using static GTFO.EZ.AbsurdWeapons.GunInjector;
+using static MindAttic.GTFO.Shared.DataBlockCopy;
 
 namespace GTFO.EZ.AbsurdWeapons;
 
@@ -451,5 +455,44 @@ internal sealed class ChainLightningGlow : MonoBehaviour
         state.Light.Intensity = 0f;
         state.Light.enabled = false;
         Destroy(state.Light.gameObject);
+    }
+}
+
+/// <summary>What the Chain Lightning Gun is built from.</summary>
+internal static class ChainLightningRecipe
+{
+    internal static ConfigEntry<float> Damage = null!, ShotDelay = null!;
+    internal static ConfigEntry<int> ClipSize = null!;
+    internal static ConfigEntry<bool> Enabled = null!;
+
+    internal static void Bind(ConfigFile config)
+    {
+        Damage = config.Bind("Chain Lightning Gun", "Damage", 5f, "Damage to the first enemy per ShotDelay of held trigger (the stream strikes every 0.08 s, each strike this scaled to the tick; each jump then does JumpFalloff of the one before).");
+        ShotDelay = config.Bind("Chain Lightning Gun", "ShotDelay", 0.15f, "Seconds of held trigger that deal Damage once (it never fires shots: Damage / ShotDelay is its damage a second).");
+        ClipSize = config.Bind("Chain Lightning Gun", "ClipSize", 60, "Magazine size.");
+        Enabled = config.Bind("Chain Lightning Gun", "Chain Lightning Gun Enabled", true, "Adds the Chain Lightning Gun to the loadout screen (it stays registered either way, so lobbies agree on which weapons exist).");
+    }
+
+    internal static GunRecipe Gun => new("Chain Lightning Gun", ChainLightningId, Enabled, Add, Damage, ShotDelay, ClipSize);
+
+    // The Omneco exp1 HEL machine gun, no recoil, no spread, no brass. It never fires a shot: while
+    // the trigger is held ChainLightningDriver strikes every 0.08 s, each strike the archetype's
+    // Damage (5) scaled by 0.08 / ShotDelay (0.15) - about 2.7, 33 a second - to its first enemy,
+    // then 75% of the last on each of up to five jumps (ChainLightning).
+    private static void Add(string name, uint id)
+    {
+        var gear = Lookup<PlayerOfflineGearDataBlock>("HELGun");
+        var (category, archetype) = ModelSource(gear);
+        archetype.FireMode = eWeaponFireMode.Auto;
+        archetype.ShotgunBulletCount = 1;
+        archetype.Damage = Damage.Value;
+        archetype.ShotDelay = ShotDelay.Value;
+        SetClipSize(archetype, ClipSize.Value);
+        archetype.HipFireSpread = 0f;
+        archetype.AimSpread = 0f;
+        archetype.ShellCasingSize = 0f;
+        archetype.RecoilDataID = AddKicklessRecoil(name, id, archetype.RecoilDataID);
+        Register(name, id, archetype, category, gear,
+            "A continuous stream of lightning while you hold the trigger, leaping from enemy to enemy, up to five jumps, weaker with each.");
     }
 }

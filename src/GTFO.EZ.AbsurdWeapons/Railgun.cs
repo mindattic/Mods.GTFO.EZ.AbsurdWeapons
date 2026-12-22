@@ -3,11 +3,15 @@ using System.Collections.Generic;
 using Agents;
 using BepInEx.Configuration;
 using FX_EffectSystem;
+using GameData;
 using GTFO.API;
 using MindAttic.GTFO.Shared;
 using Il2CppInterop.Runtime.Attributes;
 using Player;
 using UnityEngine;
+using static GTFO.EZ.AbsurdWeapons.DataBlocks;
+using static GTFO.EZ.AbsurdWeapons.GunInjector;
+using static MindAttic.GTFO.Shared.DataBlockCopy;
 
 namespace GTFO.EZ.AbsurdWeapons;
 
@@ -212,4 +216,41 @@ internal sealed class RailBeam : MonoBehaviour
     }
 
     private static Color WithAlpha(Color color, float alpha) => new(color.r, color.g, color.b, color.a * alpha);
+}
+
+/// <summary>What the Railgun is built from.</summary>
+internal static class RailgunRecipe
+{
+    internal static ConfigEntry<float> Damage = null!, ShotDelay = null!;
+    internal static ConfigEntry<int> ClipSize = null!;
+    internal static ConfigEntry<bool> Enabled = null!;
+
+    internal static void Bind(ConfigFile config)
+    {
+        Damage = config.Bind("Railgun", "Damage", 9999f, "Damage to every enemy on the line (kills anything outright).");
+        ShotDelay = config.Bind("Railgun", "ShotDelay", 1.5f, "Seconds between shots (Quake's 1.5 s).");
+        ClipSize = config.Bind("Railgun", "ClipSize", 5, "Magazine size.");
+        Enabled = config.Bind("Railgun", "Railgun Enabled", true, "Adds the Railgun to the loadout screen (it stays registered either way, so lobbies agree on which weapons exist).");
+    }
+
+    internal static GunRecipe Gun => new("Railgun", RailgunId, Enabled, Add, Damage, ShotDelay, ClipSize);
+
+    // The Koning PR 11 sniper, semi-auto: every shot is one Railgun slug through everything in its
+    // line. It keeps the sniper's scope, with no kick at all.
+    private static void Add(string name, uint id)
+    {
+        var gear = Lookup<PlayerOfflineGearDataBlock>("SniperSemi");
+        var (category, archetype) = ModelSource(gear);
+        archetype.FireMode = eWeaponFireMode.Semi;
+        archetype.ShotgunBulletCount = 1;
+        archetype.Damage = Damage.Value;     // to every enemy on the line (sniper 40): slow but devastating, like Quake's rail
+        archetype.ShotDelay = ShotDelay.Value; // sniper 0.8
+        SetClipSize(archetype, ClipSize.Value);
+        archetype.HipFireSpread = 0f;
+        archetype.AimSpread = 0f;
+        archetype.ShellCasingSize = 0f;  // a slug thrown by magnets: no brass
+        archetype.RecoilDataID = AddKicklessRecoil(name, id, archetype.RecoilDataID);
+        Register(name, id, archetype, category, gear,
+            "A hitscan slug with infinite penetration: it goes through every enemy and every wall in its path.");
+    }
 }

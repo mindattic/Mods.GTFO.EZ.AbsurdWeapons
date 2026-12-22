@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Agents;
 using BepInEx.Configuration;
 using Enemies;
+using GameData;
 using GTFO.API;
 using MindAttic.GTFO.Shared;
 using Il2CppInterop.Runtime.Attributes;
@@ -10,6 +11,9 @@ using LevelGeneration;
 using Player;
 using SNetwork;
 using UnityEngine;
+using static GTFO.EZ.AbsurdWeapons.DataBlocks;
+using static GTFO.EZ.AbsurdWeapons.GunInjector;
+using static MindAttic.GTFO.Shared.DataBlockCopy;
 
 namespace GTFO.EZ.AbsurdWeapons;
 
@@ -630,5 +634,38 @@ internal sealed class ShrinkRegrowth : MonoBehaviour
         {
             Plugin.Logger.LogError($"GTFO.EZ.AbsurdWeapons shrink regrowth failed: {e.Message}");
         }
+    }
+}
+
+/// <summary>What the Shrink Beam is built from.</summary>
+internal static class ShrinkBeamRecipe
+{
+    internal static ConfigEntry<bool> Enabled = null!;
+
+    internal static void Bind(ConfigFile config)
+    {
+        Enabled = config.Bind("Shrink Beam", "Shrink Beam Enabled", true, "Adds the Shrink Beam to the loadout screen (it stays registered either way, so lobbies agree on which weapons exist).");
+    }
+
+    internal static GunRecipe Gun => new("Shrink Beam", ShrinkBeamId, Enabled, Add, null, ShrinkBeam.GunShotDelay, ShrinkBeam.GunClipSize);
+
+    // The Omneco exp1 (the Chain Lightning Gun's own model), full-auto, no recoil, no spread, no
+    // brass: a continuous ray (ShrinkBeam) while the trigger is held, same as Chain
+    // Lightning's own stream.
+    private static void Add(string name, uint id)
+    {
+        var gear = Lookup<PlayerOfflineGearDataBlock>("HELGun");
+        var (category, archetype) = ModelSource(gear);
+        archetype.FireMode = eWeaponFireMode.Auto;
+        archetype.ShotgunBulletCount = 1;
+        archetype.Damage = 0f; // the loadout screen: the beam shrinks, it doesn't deal a number
+        archetype.ShotDelay = ShrinkBeam.GunShotDelay.Value;
+        SetClipSize(archetype, ShrinkBeam.GunClipSize.Value);
+        archetype.HipFireSpread = 0f;
+        archetype.AimSpread = 0f;
+        archetype.ShellCasingSize = 0f;
+        archetype.RecoilDataID = AddKicklessRecoil(name, id, archetype.RecoilDataID);
+        Register(name, id, archetype, category, gear,
+            "A continuous ray while you hold the trigger: whatever it's held on shrinks - smaller and slower by the same share - until there's nothing left of it.");
     }
 }

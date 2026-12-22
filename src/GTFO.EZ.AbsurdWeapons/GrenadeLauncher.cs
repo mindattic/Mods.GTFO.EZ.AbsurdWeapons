@@ -3,11 +3,15 @@ using System.Collections.Generic;
 using AK;
 using AssetShards;
 using BepInEx.Configuration;
+using GameData;
 using GTFO.API;
 using MindAttic.GTFO.Shared;
 using Il2CppInterop.Runtime.Attributes;
 using Player;
 using UnityEngine;
+using static GTFO.EZ.AbsurdWeapons.DataBlocks;
+using static GTFO.EZ.AbsurdWeapons.GunInjector;
+using static MindAttic.GTFO.Shared.DataBlockCopy;
 
 namespace GTFO.EZ.AbsurdWeapons;
 
@@ -419,4 +423,48 @@ internal sealed class LauncherGrenade : MonoBehaviour
     private static Material LedMaterial() =>
         ledMaterial != null ? ledMaterial // Unity's null: rebuilt if unloaded
             : ledMaterial = new Material(Shader.Find("Sprites/Default")) { color = FlashColor };
+}
+
+/// <summary>What the Grenade Pistol and Rifle are built from: both share one set of stats, the model decides the look, hold and kick.</summary>
+internal static class GrenadeRecipe
+{
+    private static string Description => $"A heavy semi-auto launcher: every shot is a lock melter rigged to blow - it goes off on the first enemy it hits, or bounces around and blows after {GrenadeLauncher.FuseSeconds.Value:0.##} seconds.";
+
+    internal static ConfigEntry<bool> PistolEnabled = null!, RifleEnabled = null!;
+
+    internal static void Bind(ConfigFile config)
+    {
+        PistolEnabled = config.Bind("Grenade Launcher", "Grenade Pistol Enabled", true, "Adds the Grenade Pistol (main slot) to the loadout screen (it stays registered either way, so lobbies agree on which weapons exist).");
+        RifleEnabled = config.Bind("Grenade Launcher", "Grenade Rifle Enabled", true, "Adds the Grenade Rifle (special slot) to the loadout screen (it stays registered either way, so lobbies agree on which weapons exist).");
+    }
+
+    internal static GunRecipe[] Guns => new GunRecipe[]
+    {
+        new("Grenade Pistol", GrenadePistolId, PistolEnabled, (name, id) => Add(name, id, "RevolverHEL"),   // Bataldo 3RB (heavy revolver), main slot
+            GrenadeLauncher.BlastDamage, GrenadeLauncher.GunShotDelay, GrenadeLauncher.GunClipSize),
+        new("Grenade Rifle", GrenadeRifleId, RifleEnabled, (name, id) => Add(name, id, "MachinegunAuto"), // TechMan Veruta XII (heavy machine gun), special slot
+            GrenadeLauncher.BlastDamage, GrenadeLauncher.GunShotDelay, GrenadeLauncher.GunClipSize),
+    };
+
+    // A grenade launcher on the given (heavy) model: semi-auto, one round a shot, every round a
+    // lock-melter grenade (GrenadeLauncher.Launch). Both models share one set of stats - the
+    // Arid 5's, so a shot does the same from either - but each kicks like its own model (3RB / Veruta XII), and its
+    // grenade leaves its own barrel (Barrel).
+    private static void Add(string name, uint id, string model)
+    {
+        var gear = Lookup<PlayerOfflineGearDataBlock>(model);
+        var archetype = StatsFrom("HighCalPistol");
+        archetype.FireMode = eWeaponFireMode.Semi;
+        archetype.ShotgunBulletCount = 1;
+        archetype.ShotgunConeSize = 0;
+        archetype.ShotgunBulletSpread = 0;
+        archetype.HipFireSpread = 0f;
+        archetype.AimSpread = 0f;
+        archetype.Damage = GrenadeLauncher.BlastDamage.Value; // the blast's center damage, for the loadout screen
+        archetype.ShotDelay = GrenadeLauncher.GunShotDelay.Value;
+        SetClipSize(archetype, GrenadeLauncher.GunClipSize.Value);
+        archetype.ShellCasingSize = 0f; // grenades, not cartridges: no brass
+        archetype.RecoilDataID = ModelSource(gear).Archetype.RecoilDataID; // the look of the shot: this model's own kick
+        Register(name, id, archetype, CategoryOf(gear), gear, Description);
+    }
 }

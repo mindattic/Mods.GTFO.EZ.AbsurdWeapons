@@ -375,7 +375,7 @@ internal static class SeekerGuns
                 {
                     // A burst of tentacles per pellet, from the spawn spots under the view.
                     TentacleCannon.FirePellet(shooter, originPos, PelletDirection(alignTransform, weaponRayData),
-                        GunInjector.TentacleDamage.Value, weaponRayData.gearCategoryId);
+                        TentacleRecipe.Damage.Value, weaponRayData.gearCategoryId);
                 }
                 return false;
             }

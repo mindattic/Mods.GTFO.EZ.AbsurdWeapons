@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Agents;
 using BepInEx.Configuration;
 using Enemies;
+using GameData;
 using GTFO.API;
 using MindAttic.GTFO.Shared;
 using Il2CppInterop.Runtime;
@@ -10,6 +11,9 @@ using Il2CppInterop.Runtime.Attributes;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using Player;
 using UnityEngine;
+using static GTFO.EZ.AbsurdWeapons.DataBlocks;
+using static GTFO.EZ.AbsurdWeapons.GunInjector;
+using static MindAttic.GTFO.Shared.DataBlockCopy;
 
 namespace GTFO.EZ.AbsurdWeapons;
 
@@ -503,5 +507,73 @@ internal sealed class TentacleLash : MonoBehaviour
             Plugin.Logger.LogWarning($"GTFO.EZ.AbsurdWeapons couldn't return a tentacle: {e.Message}");
         }
         curvy = null;
+    }
+}
+
+/// <summary>What the Tentacle Cannon is built from.</summary>
+internal static class TentacleRecipe
+{
+    private const string Description = "Fires the strikers' own tentacles, full-auto: every round is a tentacle that lashes out at an enemy near your crosshair and bites hard.";
+
+    internal static ConfigEntry<float> Damage = null!, ShotDelay = null!;
+    internal static ConfigEntry<int> ClipSize = null!;
+    internal static ConfigEntry<bool> Enabled = null!;
+
+    internal static void Bind(ConfigFile config)
+    {
+        Damage = config.Bind("Tentacle Guns", "Damage", 25f, "Damage per Tentacle Cannon bite (the gun's only - enemies' tentacles are untouched).");
+        ShotDelay = config.Bind("Tentacle Guns", "ShotDelay", 0.235f, "Seconds between tentacles.");
+        ClipSize = config.Bind("Tentacle Guns", "ClipSize", 60, "Magazine size.");
+        Enabled = config.Bind("Tentacle Guns", "Tentacle Cannon Enabled", true, "Adds the Tentacle Cannon to the loadout screen (it stays registered either way, so lobbies agree on which weapons exist).");
+    }
+
+    // Buckland XDist2: the biggest special-slot gun with no optic, held out low (AddFarLowHold) so the tentacles have room.
+    internal static GunRecipe Gun => new("Tentacle Cannon", TentacleCannonId, Enabled,
+        (name, id) => Add(name, id, "ShotgunRanged", AddFarLowHold(name, id)), Damage, ShotDelay, ClipSize);
+
+    // A tentacle gun on the given model, forced full-auto: a tentacle (TentacleCannon) for every
+    // round while the trigger is held - one "pellet" per shot, no cone. (Shotgun pellets carry no
+    // owner in the hit data; SeekerGuns falls back to the gun's owner.) Stats come from the
+    // Buckland XDist2. `hold`, if given, replaces the model's first-person hold.
+    private static void Add(string name, uint id, string model, uint? hold)
+    {
+        var gear = WithHold(Lookup<PlayerOfflineGearDataBlock>(model), hold);
+        var archetype = StatsFrom("ShotgunRanged");
+        archetype.FireMode = eWeaponFireMode.Auto;
+        archetype.ShotgunBulletCount = 1;
+        archetype.ShotgunConeSize = 0;
+        archetype.ShotgunBulletSpread = 0;
+        archetype.HipFireSpread = 0f; // the tentacles bring their own spread
+        archetype.AimSpread = 0f;
+        archetype.Damage = Damage.Value;       // per tentacle
+        archetype.ShotDelay = ShotDelay.Value; // ~4.3 tentacles a second by default, so each has time to live
+        archetype.ShellCasingSize = 0f; // tentacles, not bullets: no brass ejected
+        SetClipSize(archetype, ClipSize.Value);
+        archetype.RecoilDataID = AddKicklessRecoil(name, id, archetype.RecoilDataID);
+        Register(name, id, archetype, CategoryOf(gear), gear, Description);
+    }
+
+    // The Tentacle Cannon's first-person hold (ItemFPSSettingsDataBlock): the XDist2's own
+    // "Shotgun" pose - so the hands sit where a shotgun's do - carried very low like a minigun. Returns the id to use.
+    private static uint AddFarLowHold(string name, uint id)
+    {
+        if (GameDataBlockBase<ItemFPSSettingsDataBlock>.HasBlock(id))
+        {
+            Plugin.Logger.LogWarning($"GTFO.EZ.AbsurdWeapons: first-person hold id {id} is taken by another mod - the {name} keeps its model's hold.");
+            return Lookup<ItemFPSSettingsDataBlock>("Shotgun").persistentID;
+        }
+
+        var hold = Clone(Lookup<ItemFPSSettingsDataBlock>("Shotgun"));
+        hold.persistentID = id;
+        hold.name = name.Replace(" ", "") + "_Hold";
+        // Held very low at the waist like a minigun, tipped up so the barrel still points at the
+        // crosshair; aiming only draws it in a little, it never comes up to the eye.
+        hold.localPosHip = new Vector3(0.14f, -0.34f, 0.42f);   // shotgun (0.076, -0.085, 0.38): way down at the hip
+        hold.localPosZoom = new Vector3(0.06f, -0.3f, 0.42f);   // shotgun (0, -0.154, 0.35): still low when aiming
+        hold.localRotHip = new Vector3(-9f, -4f, 0f);           // tipped up (and in) toward the crosshair
+        hold.localRotZoom = new Vector3(-8f, -2f, 0f);
+        hold.ItemCameraFOVZoom = 34;                            // shotgun 23: barely any aim zoom
+        GameDataBlockBase<ItemFPSSettingsDataBlock>.AddBlock(hold, -1);
+        return id;
     }
 }

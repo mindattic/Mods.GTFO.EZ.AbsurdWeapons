@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using BepInEx.Configuration;
 using GameData;
 using HarmonyLib;
-using Localization;
 using MindAttic.GTFO.Shared;
 using static GTFO.EZ.AbsurdWeapons.DataBlocks;
 using static MindAttic.GTFO.Shared.DataBlockCopy;
@@ -15,6 +14,7 @@ namespace GTFO.EZ.AbsurdWeapons;
 /// datablocks registered right after the game loads its own: a melee archetype (stats + which
 /// animation/sound set to use), a gear category pointing at it, and an offline-gear entry (what
 /// appears in the loadout screen, and which model it carries). Nothing vanilla is modified.
+/// What each is built from is its recipe, in the weapon's own file.
 /// <list type="bullet">
 /// <item>Katana - the Mastaba Fixed Blade with a ~1.85 m blade, wielded like the bat; full-charge dash.</item>
 /// <item>Mjolnir - the Santonian Mallet hammer model wielded exactly like the bat.</item>
@@ -43,31 +43,15 @@ internal static class MeleeInjector
     [HarmonyAfter(Plugin.GtfoEzGuid)]
     private static void Postfix()
     {
-        TryAdd("Katana", KatanaId, WeaponSettings.Katana, AddKatana);
-        TryAdd("Mjolnir", MjolnirId, WeaponSettings.Mjolnir, AddMjolnir);
-        TryAdd("Warhammer", WarhammerId, WeaponSettings.Warhammer, AddWarhammer);
-        TryAdd("Shadow Dagger", ShadowDaggerId, WeaponSettings.ShadowDagger, AddShadowDagger);
+        TryAdd("Katana", KatanaId, WeaponSettings.Katana, KatanaRecipe.Add);
+        TryAdd("Mjolnir", MjolnirId, WeaponSettings.Mjolnir, MjolnirRecipe.Add);
+        TryAdd("Warhammer", WarhammerId, WeaponSettings.Warhammer, WarhammerRecipe.Add);
+        TryAdd("Shadow Dagger", ShadowDaggerId, WeaponSettings.ShadowDagger, ShadowDaggerRecipe.Add);
     }
 
-    private static void TryAdd(string name, uint id, WeaponSettings settings, Action<string, uint> add)
-    {
-        try
+    private static void TryAdd(string name, uint id, WeaponSettings settings, Action<string, uint> add) =>
+        WeaponRegistrar.TryAdd<MeleeArchetypeDataBlock>(name, id, settings.Enabled, (_, _) =>
         {
-            // Registered even when disabled (G.AWPN-T236): every machine in a lobby then holds the
-            // same blocks whatever its own config says; Enabled only keeps it out of the loadout.
-            InLoadout[id] = () => settings.Enabled.Value;
-            if (!settings.Enabled.Value)
-                Plugin.Logger.LogInfo($"GTFO.EZ.AbsurdWeapons: {name} disabled in the config - registered, but left out of the loadout.");
-            // Already added by this mod (the game initialized its data again): nothing to do.
-            if (AddedCategories.Contains(id) && GameDataBlockBase<GearCategoryDataBlock>.HasBlock(id)) return;
-            if (GameDataBlockBase<MeleeArchetypeDataBlock>.HasBlock(id)
-                || GameDataBlockBase<GearCategoryDataBlock>.HasBlock(id)
-                || GameDataBlockBase<PlayerOfflineGearDataBlock>.HasBlock(id))
-            {
-                Plugin.Logger.LogError($"GTFO.EZ.AbsurdWeapons: id {id} is already taken by another mod's datablock - not adding the {name}.");
-                return;
-            }
-
             add(name, id);
 
             var archetype = GameDataBlockBase<MeleeArchetypeDataBlock>.GetBlock(id);
@@ -75,12 +59,7 @@ internal static class MeleeInjector
             Baselines[id] = new Baseline(archetype);
             ApplyOverrides(archetype, settings);
             ApplyTempo(archetype, id, Baselines[id].AnimationSet);
-        }
-        catch (Exception e)
-        {
-            Plugin.Logger.LogError($"GTFO.EZ.AbsurdWeapons failed to add the {name}: {e}");
-        }
-    }
+        });
 
     // The built-in numbers each weapon's archetype started with (after GTFO.EZ's tuning, before any
     // override), so a host's overrides can be applied over them and later reverted.
@@ -141,76 +120,6 @@ internal static class MeleeInjector
         Set(settings.ChargedEnvironmentMulti, v => archetype.ChargedEnvironmentMulti = v);
         Set(settings.AttackSphereRadius, v => archetype.AttackSphereRadius = v);
         Set(settings.ChargeSpeedMulti, v => archetype.PlayerRunSpeedMultiWhileCharging = v);
-    }
-
-    // The Mastaba Fixed Blade's blade is a separate part, so BladeStretcher sizes just the blade
-    // (see WeaponSettings) and the grip stays knife-sized.
-    // A katana with a ~1.85 m blade (a real one's is ~70 cm). The bat's wide swings, and it cuts through every
-    // enemy in the arc. The full-charge dash is runtime (KatanaDash).
-    private static void AddKatana(string name, uint id)
-    {
-        var bat = Lookup<MeleeArchetypeDataBlock>("Bat");
-        var batCategory = Lookup<GearCategoryDataBlock>("MeleeBat");
-        var knifeCategory = Lookup<GearCategoryDataBlock>("MeleeKnife");
-        var mastaba = Lookup<PlayerOfflineGearDataBlock>("Knife");
-
-        var archetype = Clone(bat);
-        archetype.LightAttackDamage = 4f;       // bat 3
-        archetype.ChargedAttackDamage = 14f;    // bat 12
-        archetype.CameraDamageRayLength = 3.5f; // bat 1.75; reaches the tip of its ~1.85 m blade
-        archetype.CanHitMultipleEnemies = true;
-
-        Register(name, id, archetype, Clone(batCategory), knifeCategory.persistentID, mastaba,
-            "A Japanese long sword swung in wide two-handed arcs, cutting through everything in its path. Release a full charge to dash forward, slashing all you pass.");
-    }
-
-    private static void AddMjolnir(string name, uint id)
-    {
-        var bat = Lookup<MeleeArchetypeDataBlock>("Bat");
-        var batCategory = Lookup<GearCategoryDataBlock>("MeleeBat");
-        var hammerCategory = Lookup<GearCategoryDataBlock>("MeleeSledgehammer");
-        var mallet = Lookup<PlayerOfflineGearDataBlock>("Mallet"); // Santonian Mallet - short-hafted, like the real thing
-
-        // Everything but the model is the bat's: stats, swing, sounds, third-person movement.
-        Register(name, id, Clone(bat), Clone(batCategory), hammerCategory.persistentID, mallet,
-            "A short-hafted war hammer swung in fast, wide arcs. Handles like a bat, lands like thunder.");
-    }
-
-    private static void AddWarhammer(string name, uint id)
-    {
-        var hammer = Lookup<MeleeArchetypeDataBlock>("Hammer");
-        var hammerCategory = Lookup<GearCategoryDataBlock>("MeleeSledgehammer");
-        var sledgehammer = Lookup<PlayerOfflineGearDataBlock>("Sledgehammer"); // Kovac Sledgehammer; BladeStretcher gives it the giant head
-
-        // The hammer's own swing and charge (full damage at 1.8 s). A fully charged blow kills
-        // almost anything short of a tank; taps stay hammer-light.
-        var archetype = Clone(hammer);
-        archetype.ChargedAttackDamage = 500f; // vanilla hammer 20
-        archetype.LightAttackDamage = 6f;     // vanilla hammer 3
-        // Stagger makes an enemy reel: x55 charged (vanilla 1.3), x11 light (vanilla 1). The actual
-        // shove - sliding enemies back - is runtime (ImpactBursts.Shockwave / Knockback).
-        archetype.ChargedStaggerMulti = 55f;
-        archetype.LightStaggerMulti = 11f;
-        archetype.ChargedEnvironmentMulti = 10f; // doors and locks too
-        archetype.CanHitMultipleEnemies = true; // the head is big enough to catch a crowd
-        archetype.AttackSphereRadius = 0.6f;    // vanilla hammer 0.3
-        archetype.CameraDamageRayLength = 2.4f; // vanilla hammer 1.8 - the giant head reaches further
-        archetype.PlayerRunSpeedMultiWhileCharging = 0.5f; // lugging it at the ready slows you down
-
-        Register(name, id, archetype, Clone(hammerCategory), hammerCategory.persistentID, sledgehammer,
-            "A sledgehammer with a head the size of a crate. Every hit sends enemies reeling, and a full charge leaves nothing standing.");
-    }
-
-    private static void AddShadowDagger(string name, uint id)
-    {
-        var knife = Lookup<MeleeArchetypeDataBlock>("Knife");
-        var knifeCategory = Lookup<GearCategoryDataBlock>("MeleeKnife");
-        var mastaba = Lookup<PlayerOfflineGearDataBlock>("Knife"); // Mastaba Fixed Blade, normal size
-
-        // The knife, with stabs 2.5x as fast (WeaponSettings); what it does on a hit is runtime (Stealth).
-        var archetype = Clone(knife);
-        Register(name, id, archetype, Clone(knifeCategory), knifeCategory.persistentID, mastaba,
-            $"Strike from the shadows. A fully charged hit makes you vanish for {Stealth.Seconds.Value:0.##} seconds: no enemy can see, hear or chase you. Kills while hidden sharpen the blade.");
     }
 
     // The weapon gets its own copy of its animation set (id = the weapon's id) with the light
@@ -276,42 +185,18 @@ internal static class MeleeInjector
         return copy;
     }
 
-    // Gives the cloned archetype and category the weapon's id and name, builds its loadout entry
-    // from the model's gear (re-pointed at the new category), and registers all three.
-    private static void Register(string name, uint id, MeleeArchetypeDataBlock archetype, GearCategoryDataBlock category,
-        uint modelCategoryId, PlayerOfflineGearDataBlock modelGear, string description)
-    {
-        var gearJson = RewriteGearJson(modelGear.GearJSON, modelCategoryId, id, ModdedName.Mark(name));
-        if (gearJson == null)
-        {
-            Plugin.Logger.LogError($"GTFO.EZ.AbsurdWeapons: couldn't find category {modelCategoryId} in '{modelGear.name}' gear JSON - not adding the {name}.");
-            return;
-        }
-
-        // Block names are lookup keys; the display name (which may have spaces) goes in PublicName.
-        var blockName = name.Replace(" ", "");
-        archetype.persistentID = id;
-        archetype.name = blockName;
-        archetype.PublicName = ModdedName.Mark(name);
-
-        category.persistentID = id;
-        category.name = "Melee" + blockName;
-        category.MeleeArchetype = id;
-        // Fresh instances: the cloned PublicName/Description still point at the source weapon's,
-        // and editing those would rename it too.
-        category.PublicName = new LocalizedText { Id = 0, UntranslatedText = ModdedName.Mark(name) };
-        category.Description = new LocalizedText { Id = 0, UntranslatedText = description };
-
-        var gear = Clone(modelGear);
-        gear.persistentID = id;
-        gear.name = blockName;
-        gear.GearJSON = gearJson;
-
-        GameDataBlockBase<MeleeArchetypeDataBlock>.AddBlock(archetype, -1);
-        GameDataBlockBase<GearCategoryDataBlock>.AddBlock(category, -1);
-        AddedCategories.Add(id);
-        GameDataBlockBase<PlayerOfflineGearDataBlock>.AddBlock(gear, -1);
-
-        Plugin.Logger.LogInfo($"GTFO.EZ.AbsurdWeapons added the {name} (archetype, category and gear id {id}).");
-    }
+    // Gives the cloned archetype the weapon's id and name and registers it with a copy of `sourceCategory`
+    // and the model's gear (re-pointed at the new category).
+    internal static void Register(string name, uint id, MeleeArchetypeDataBlock archetype, GearCategoryDataBlock sourceCategory,
+        uint modelCategoryId, PlayerOfflineGearDataBlock modelGear, string description) =>
+        WeaponRegistrar.Register(name, id, sourceCategory, modelCategoryId, modelGear, description,
+            "archetype, category and gear", (category, blockName) =>
+            {
+                archetype.persistentID = id;
+                archetype.name = blockName;
+                archetype.PublicName = ModdedName.Mark(name);
+                category.name = "Melee" + blockName;
+                category.MeleeArchetype = id;
+                GameDataBlockBase<MeleeArchetypeDataBlock>.AddBlock(archetype, -1);
+            });
 }

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Agents;
 using BepInEx.Configuration;
+using GameData;
 using Gear;
 using GTFO.API;
 using MindAttic.GTFO.Shared;
@@ -10,6 +11,9 @@ using Il2CppInterop.Runtime.Attributes;
 using Player;
 using SNetwork;
 using UnityEngine;
+using static GTFO.EZ.AbsurdWeapons.DataBlocks;
+using static GTFO.EZ.AbsurdWeapons.GunInjector;
+using static MindAttic.GTFO.Shared.DataBlockCopy;
 
 namespace GTFO.EZ.AbsurdWeapons;
 
@@ -663,4 +667,28 @@ internal sealed class BannerPylon : MonoBehaviour
     [HideFromIl2Cpp]
     private static Material RingMaterial() => ringMaterial != null ? ringMaterial // Unity's null: rebuilt if unloaded
         : ringMaterial = new Material(Shader.Find("Sprites/Default")) { color = BannerColor };
+}
+
+/// <summary>What the Victory Banner is built from: a tool, the C-Foam launcher's category and gear (Stalwart Flow G2) cloned
+/// under a new id - the glob becomes a plantable banner instead.</summary>
+internal static class VictoryBannerRecipe
+{
+    internal static ConfigEntry<bool> Enabled = null!;
+
+    internal static void Bind(ConfigFile config)
+    {
+        Enabled = config.Bind("Victory Banner", "Victory Banner Enabled", true, "Adds the Victory Banner to the loadout screen (it stays registered either way, so lobbies agree on which weapons exist).");
+    }
+
+    internal static GunRecipe Tool => new("Victory Banner", VictoryBannerId, Enabled, Add, null, null, null);
+
+    // Tools have no archetype - the launcher's own prefab drives its pressure and bursts - so only the
+    // category and gear are added; what each glob becomes is the tool's runtime job.
+    private static void Add(string name, uint id)
+    {
+        var sourceCategory = Lookup<GearCategoryDataBlock>("GlueGun");
+        WeaponRegistrar.Register(name, id, sourceCategory, sourceCategory.persistentID, Lookup<PlayerOfflineGearDataBlock>("Glue_distance"),
+            "Sets a banner down in front of you like a sentry; walk up to it and press Use to pick it back up. Pulses healing to every teammate standing in its ring.",
+            "tool; category and gear");
+    }
 }

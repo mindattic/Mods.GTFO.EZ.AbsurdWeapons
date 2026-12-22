@@ -141,8 +141,10 @@ GameDataInit.Initialize (game boot)
 
 ### Datablocks
 
-`MeleeInjector` and `GunInjector` build each weapon as three cloned blocks (archetype, gear category,
-offline gear) at a fixed id. Every block for a weapon uses that weapon's id. The offline gear's JSON is
+Each weapon is three cloned blocks (archetype, gear category, offline gear) at a fixed id. What it is
+built from - model, stats, hold, description - is its recipe, a `<Weapon>Recipe` class in the weapon's own
+file. `MeleeInjector` and `GunInjector` hold what melee weapons and guns each share: the ids, the order
+they're added in, and the pieces a recipe is made of. Both add every weapon through `WeaponRegistrar`. Every block for a weapon uses that weapon's id. The offline gear's JSON is
 rewritten to point at the new category and renamed; the name gets its "(!)" marker from
 Shared's `ModdedName.Mark`, while block names stay unmarked. The model's own gear entry also decides the
 inventory slot.
@@ -153,20 +155,20 @@ inventory slot.
 | Mjolnir | 1003 | `Bat` | `MeleeBat` | `Mallet` (Santonian Mallet) | none beyond id and name; the thunderclap and throw are runtime (`ImpactBursts`, `MjolnirThrow`) |
 | Warhammer | 1005 | `Hammer` | `MeleeSledgehammer` | `Sledgehammer` (Kovac) | hammer's own animation set and charge; charged 500 / light 6, stagger x55 charged / x11 light, environment x10, hit width 0.6, reach 2.4, cleaves, half speed charging; the shockwave, knockback and slam are runtime (`ImpactBursts`, `Knockback`, `WarhammerSlam`) |
 | Shadow Dagger | 1006 | `Knife` | `MeleeKnife` | `Knife` (Mastaba Fixed Blade) | light attacks 2.5x as fast (`SwordTempo`); the stealth is runtime (`Stealth`) |
-| Plasma Pistol | 1101 | the LRG's archetype (shared with the Plasma Rifle) | the Steigro's (`Pistol_Stagger`) | `Autopistol staggering` (Raptus Steigro, main, no sight) | `AddPlasma`: `FireMode` Auto, damage 22.5 (display; rolled per hit), shot delay 3/35 s, clip 100, own kickless `RecoilDataBlock` 1101, own low hold at 1101 (`AddLowHold`) |
-| Hive Pistol | 1102 | the HXC's archetype (shared with the Hive Rifle) | the S49's (`Pistol`) | `PistolSemi` (Shelling S49, main, no sight) | `AddHive`: `FireMode` Auto, damage 1, shot delay 0.09 s, clip 30, own kickless `RecoilDataBlock` 1102 |
-| Tentacle Cannon | 1103 | the XDist2's archetype | the XDist2's | `ShotgunRanged` (Buckland XDist2, special, iron sights) | `AddTentacle`: `FireMode` Auto, 1 pellet, no cone or spread, damage 25 (per tentacle bite), shot delay 0.235 s, `ShellCasingSize` 0, clip 60, no spin-up, own kickless `RecoilDataBlock` 1103, own first-person hold `ItemFPSSettingsDataBlock` 1103 (`AddFarLowHold`: vanilla `Shotgun` pushed lower and further out, aim FOV 34); the lashes are runtime (`TentacleCannon`) |
-| Hive Rifle | 1104 | the HXC's archetype | the HXC's (`RifleHeavy`) | `RifleHeavyAuto` (Malatack HXC, special) | `AddHive`: same stats as the Hive Pistol, kickless recoil 1104 |
-| Plasma Rifle | 1105 | the LRG's archetype | the LRG's (`Gauss_Rifle`) | `HELRifleSemi` (Omneco LRG, special) | `AddPlasma`: same stats as the Plasma Pistol, kickless recoil 1105 |
-| Laser Pistol | 1106 | the DEL P1's archetype (shared with the Laser Rifle) | the Treffen 2's | `Pistolauto` (Raptus Treffen 2, main, no sight) | `AddLaser`: `FireMode` Auto, damage 2 per tick, beam 70 m, shot delay 0.05 s (20 ticks/s), clip 100, no spread, `ShellCasingSize` 0, kickless recoil 1106; its hold is a steady copy of `ItemFPSSettings` 48 (`Pistol_Chunky`, 10 cm lower, so the beam shows) at 1106 (`AddSteadyHold`); the beam is runtime (`LaserGuns`) |
-| Laser Rifle | 1107 | the DEL P1's archetype | the ND6's | `SMGHeavyAuto` (Accrat ND6, no animated parts) | `AddLaser`: same stats as the Laser Pistol, kickless recoil 1107, a steady copy of the model's own hold at 1107; the ND6 is a main-slot SMG in vanilla, so its cloned gear category's `BaseItem` is forced to the special slot's item (`forceSpecialSlot: true`) |
-| Railgun | 1108 | the PR 11's archetype for its fire mode | the PR 11's (`Sniper`) | `SniperSemi` (Koning PR 11, special) | `AddRailgun`: Semi, damage 9999 (to every enemy on the line), shot delay 1.5 s, clip 5, no spread, `ShellCasingSize` 0, kickless recoil 1108, the sniper's own scope; the slug is runtime (`Railgun`) |
-| Chain Lightning Gun | 1109 | the exp1's archetype for its fire mode | the exp1's (`MachineGun_LowRPM`) | `HELGun` (Omneco exp1, special) | `AddChainLightning`: Auto, damage 5 (first strike), shot delay 0.15 s, clip 60, no spread or spin-up, no brass, kickless recoil 1109; the bolts are runtime (`ChainLightning`) |
-| Grenade Pistol | 1115 | the Arid 5's archetype (shared with the Grenade Rifle) | the 3RB's | `RevolverHEL` (Bataldo 3RB, main) | `AddGrenadeGun`: Semi, 1 round, no spread, damage shown 75 (the blast), shot delay 0.6 s, clip 6, no brass, its own model's recoil; each round is a grenade (`GrenadeLauncher`) |
-| Grenade Rifle | 1116 | same archetype as the Grenade Pistol | the Veruta XII's | `MachinegunAuto` (TechMan Veruta XII, special) | `AddGrenadeGun`: same stats as the Grenade Pistol, its own model's recoil |
-| Rocket Launcher | 1118 | the XDist2's archetype for its fire mode | the XDist2's (`ShotgunRanged`) | `ShotgunRanged` (Buckland XDist2, special, iron sights) | `AddRocketLauncher`: Semi, 1 pellet, no cone or spread, damage shown 110 (the blast's center, for the loadout screen), shot delay 0.8 s, clip 5, no brass, keeps the model's own kick; each shot is a rocket (`RocketLauncher`) |
-| Shrink Beam | 1119 | the exp1's archetype for its fire mode | the exp1's (`HELGun`) | `HELGun` (Omneco exp1, special) | `AddShrinkBeam`: Auto, 1 pellet, damage shown 0 (it shrinks, it doesn't deal a plain number), shot delay 0.08 s, clip 100, no brass or spin-up, kickless recoil 1119; the ray is runtime (`ShrinkBeam`) |
-| Victory Banner | 1202 | (tools have none) | `GlueGun` | `Glue_distance` (Stalwart Flow G2, tool) | `AddVictoryBanner`: category and gear only; placing, picking up and healing are runtime (`VictoryBanner`) |
+| Plasma Pistol | 1101 | the LRG's archetype (shared with the Plasma Rifle) | the Steigro's (`Pistol_Stagger`) | `Autopistol staggering` (Raptus Steigro, main, no sight) | `PlasmaRecipe`: `FireMode` Auto, damage 22.5 (display; rolled per hit), shot delay 3/35 s, clip 100, own kickless `RecoilDataBlock` 1101, own low hold at 1101 (`AddLowHold`) |
+| Hive Pistol | 1102 | the HXC's archetype (shared with the Hive Rifle) | the S49's (`Pistol`) | `PistolSemi` (Shelling S49, main, no sight) | `HiveRecipe`: `FireMode` Auto, damage 1, shot delay 0.09 s, clip 30, own kickless `RecoilDataBlock` 1102 |
+| Tentacle Cannon | 1103 | the XDist2's archetype | the XDist2's | `ShotgunRanged` (Buckland XDist2, special, iron sights) | `TentacleRecipe`: `FireMode` Auto, 1 pellet, no cone or spread, damage 25 (per tentacle bite), shot delay 0.235 s, `ShellCasingSize` 0, clip 60, no spin-up, own kickless `RecoilDataBlock` 1103, own first-person hold `ItemFPSSettingsDataBlock` 1103 (`AddFarLowHold`: vanilla `Shotgun` pushed lower and further out, aim FOV 34); the lashes are runtime (`TentacleCannon`) |
+| Hive Rifle | 1104 | the HXC's archetype | the HXC's (`RifleHeavy`) | `RifleHeavyAuto` (Malatack HXC, special) | `HiveRecipe`: same stats as the Hive Pistol, kickless recoil 1104 |
+| Plasma Rifle | 1105 | the LRG's archetype | the LRG's (`Gauss_Rifle`) | `HELRifleSemi` (Omneco LRG, special) | `PlasmaRecipe`: same stats as the Plasma Pistol, kickless recoil 1105 |
+| Laser Pistol | 1106 | the DEL P1's archetype (shared with the Laser Rifle) | the Treffen 2's | `Pistolauto` (Raptus Treffen 2, main, no sight) | `LaserRecipe`: `FireMode` Auto, damage 2 per tick, beam 70 m, shot delay 0.05 s (20 ticks/s), clip 100, no spread, `ShellCasingSize` 0, kickless recoil 1106; its hold is a steady copy of `ItemFPSSettings` 48 (`Pistol_Chunky`, 10 cm lower, so the beam shows) at 1106 (`AddSteadyHold`); the beam is runtime (`LaserGuns`) |
+| Laser Rifle | 1107 | the DEL P1's archetype | the ND6's | `SMGHeavyAuto` (Accrat ND6, no animated parts) | `LaserRecipe`: same stats as the Laser Pistol, kickless recoil 1107, a steady copy of the model's own hold at 1107; the ND6 is a main-slot SMG in vanilla, so its cloned gear category's `BaseItem` is forced to the special slot's item (`forceSpecialSlot: true`) |
+| Railgun | 1108 | the PR 11's archetype for its fire mode | the PR 11's (`Sniper`) | `SniperSemi` (Koning PR 11, special) | `RailgunRecipe`: Semi, damage 9999 (to every enemy on the line), shot delay 1.5 s, clip 5, no spread, `ShellCasingSize` 0, kickless recoil 1108, the sniper's own scope; the slug is runtime (`Railgun`) |
+| Chain Lightning Gun | 1109 | the exp1's archetype for its fire mode | the exp1's (`MachineGun_LowRPM`) | `HELGun` (Omneco exp1, special) | `ChainLightningRecipe`: Auto, damage 5 (first strike), shot delay 0.15 s, clip 60, no spread or spin-up, no brass, kickless recoil 1109; the bolts are runtime (`ChainLightning`) |
+| Grenade Pistol | 1115 | the Arid 5's archetype (shared with the Grenade Rifle) | the 3RB's | `RevolverHEL` (Bataldo 3RB, main) | `GrenadeRecipe`: Semi, 1 round, no spread, damage shown 75 (the blast), shot delay 0.6 s, clip 6, no brass, its own model's recoil; each round is a grenade (`GrenadeLauncher`) |
+| Grenade Rifle | 1116 | same archetype as the Grenade Pistol | the Veruta XII's | `MachinegunAuto` (TechMan Veruta XII, special) | `GrenadeRecipe`: same stats as the Grenade Pistol, its own model's recoil |
+| Rocket Launcher | 1118 | the XDist2's archetype for its fire mode | the XDist2's (`ShotgunRanged`) | `ShotgunRanged` (Buckland XDist2, special, iron sights) | `RocketRecipe`: Semi, 1 pellet, no cone or spread, damage shown 110 (the blast's center, for the loadout screen), shot delay 0.8 s, clip 5, no brass, keeps the model's own kick; each shot is a rocket (`RocketLauncher`) |
+| Shrink Beam | 1119 | the exp1's archetype for its fire mode | the exp1's (`HELGun`) | `HELGun` (Omneco exp1, special) | `ShrinkBeamRecipe`: Auto, 1 pellet, damage shown 0 (it shrinks, it doesn't deal a plain number), shot delay 0.08 s, clip 100, no brass or spin-up, kickless recoil 1119; the ray is runtime (`ShrinkBeam`) |
+| Victory Banner | 1202 | (tools have none) | `GlueGun` | `Glue_distance` (Stalwart Flow G2, tool) | `VictoryBannerRecipe`: category and gear only; placing, picking up and healing are runtime (`VictoryBanner`) |
 
 Ids are fixed (not "next free") so every player in a lobby agrees on them. Retired ids stay unused so
 old loadouts can't pick up a different weapon: 1001 (Yari), 1004 (Rapier), 1007-1009 (Wakizashi,
@@ -268,7 +270,7 @@ hidden, and not while sprinting unless GTFO.EZ.AbsurdMoves' "Fire While Running 
 - **Firing:** the `CastWeaponRay` prefix swallows the tentacle gun's rays too, one per round. Shotgun
   pellet hit data has no `owner` (and its damage always arrives as 0 - the game splits a shotgun's
   damage across its own pellet count, not ours), so the shooter falls back to the firing weapon's
-  `Owner` and the damage is read straight from `GunInjector.TentacleDamage`. For the local shooter
+  `Owner` and the damage is read straight from `TentacleRecipe.Damage`. For the local shooter
   each ray calls `TentacleCannon.FirePellet`, which finds the enemy nearest the crosshair within
   `EngageConeDegrees` (20) and in reach (`SeekerGuns.FindLocks`) and sends `TentaclesPerShot` (3)
   tentacles at it, each from its own free spawn spot and landing on its own small random offset on
@@ -431,7 +433,7 @@ lands right there. If the release won't take, a `BulletDamage` cut (`DashSlashSt
 The `MeleeSpeedModifier` getter is never called natively (IL2CPP inlined it), so patching it does
 nothing. Instead a melee weapon whose light or charged attack speed isn't 1 (built in: Shadow Dagger
 light x2.5, Katana charged x2) gets its own copy of its `MeleeAnimationSetDataBlock` (id = the weapon's
-id) from `MeleeInjector.WithTempo`. Its light-attack `MeleeAttackData` and/or its charged release and
+id) from `MeleeInjector.ApplyTempo`. Its light-attack `MeleeAttackData` and/or its charged release and
 hit - copied, never edited in place - have every `*Time` divided by the speed, and `SwordTempo` (a
 `ChangeState` postfix) sets `WeaponAnimator.speed` to match during those states. Charge-ups keep their
 timing, which the full-charge checks use.
@@ -614,7 +616,7 @@ Conventions:
 - **`<Weapon> Enabled`** (default `true`), in each weapon's own section, no longer decides whether the
   weapon's datablocks are registered (G.AWPN-T236, for GTFO.EZ-T125's host/client config sync): every
   weapon is registered on every machine, so a lobby always agrees on which category ids exist.
-  `MeleeInjector.TryAdd`/`GunInjector.TryAdd` record the switch in `DataBlocks.InLoadout`, and
+  `WeaponRegistrar.TryAdd` records the switch in `DataBlocks.InLoadout`, and
   `LoadoutFilter` (a `GearManager.GetAllGearForSlot` postfix) leaves a disabled weapon out of the
   loadout lists and the weapon cycle. It's read live, so it no longer needs a restart.
 - **Restart vs live:** anything that goes into a datablock - every `Enabled`, gun damage, shot delay
@@ -622,7 +624,7 @@ Conventions:
   `Bind` - is read once at `GameDataInit.Initialize`. Everything else reads `.Value` at use, and
   `BladeStretcher` calls `ConfigFile.Reload()` whenever it builds a melee model, so those pick up edits
   without a restart.
-- **Melee overrides:** the `Add*` methods set each weapon's built-in values;
+- **Melee overrides:** each weapon's recipe sets its built-in values;
   `MeleeInjector.ApplyOverrides` then replaces any whose config entry is non-zero.
 - **Changed defaults** get a `ConfigMigrations` entry, so an existing install that still holds the old
   default moves to the new one once.
@@ -635,12 +637,14 @@ src/GTFO.EZ.AbsurdWeapons/       the plugin project (BepInEx/Il2Cpp - needs the 
   Pure/Formulas.cs      the weapons' numbers (no game types; unit tested)
   Plugin.cs             entry point: config, Il2Cpp type registration, network events, Harmony
   DataBlocks.cs         lookup, registered categories and gear-JSON rewrite helpers
-  MeleeInjector.cs      melee datablocks (Katana, Mjolnir, Warhammer, Shadow Dagger)
-  GunInjector.cs        gun and tool datablocks, holds, kickless recoil
+  WeaponRegistrar.cs    adds a weapon to the game's data: id check, category, gear, the Enabled switch
+  MeleeInjector.cs      the melee weapons' ids and order, config overrides, attack tempo
+  GunInjector.cs        the guns' and tool's ids and order, and what gun recipes share (stats, recoil, hold)
   BladeStretcher.cs     blade / head scaling on model spawn
   WeaponSettings.cs     per-weapon melee config (BladeLength, BladeLengthAxis, Reach, overrides)
   SeekerGuns.cs         fire hooks, seeker kinds, shot refunds, network message
   SeekerProjectile.cs   the player-fired homing projectile
+  PlasmaGuns.cs         the Plasma Pistol and Rifle recipe
   HiveLocks.cs          Hive guns' Titanfall-style lock-on markers
   ShadowDagger.cs       Shadow Dagger stealth (enemy AI patches, sync) and its shimmer
   SwordTempo.cs         the melee weapons' light- and charged-attack speeds

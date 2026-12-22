@@ -10,6 +10,8 @@ using HarmonyLib;
 using Il2CppInterop.Runtime.Attributes;
 using Player;
 using UnityEngine;
+using static GTFO.EZ.AbsurdWeapons.DataBlocks;
+using static MindAttic.GTFO.Shared.DataBlockCopy;
 
 namespace GTFO.EZ.AbsurdWeapons;
 
@@ -415,5 +417,21 @@ internal sealed class ThrownHammer : MonoBehaviour
             if (inModel.magnitude > best.Length) best = (inModel, inModel.magnitude);
         }
         return best;
+    }
+}
+
+/// <summary>What Mjolnir is built from.</summary>
+internal static class MjolnirRecipe
+{
+    internal static void Add(string name, uint id)
+    {
+        var bat = Lookup<MeleeArchetypeDataBlock>("Bat");
+        var batCategory = Lookup<GearCategoryDataBlock>("MeleeBat");
+        var hammerCategory = Lookup<GearCategoryDataBlock>("MeleeSledgehammer");
+        var mallet = Lookup<PlayerOfflineGearDataBlock>("Mallet"); // Santonian Mallet - short-hafted, like the real thing
+
+        // Everything but the model is the bat's: stats, swing, sounds, third-person movement.
+        MeleeInjector.Register(name, id, Clone(bat), batCategory, hammerCategory.persistentID, mallet,
+            "A short-hafted war hammer swung in fast, wide arcs. Handles like a bat, lands like thunder.");
     }
 }

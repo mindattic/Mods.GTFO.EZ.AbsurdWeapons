@@ -7,6 +7,8 @@ using HarmonyLib;
 using Il2CppInterop.Runtime.Attributes;
 using Player;
 using UnityEngine;
+using static GTFO.EZ.AbsurdWeapons.DataBlocks;
+using static MindAttic.GTFO.Shared.DataBlockCopy;
 
 namespace GTFO.EZ.AbsurdWeapons;
 
@@ -132,5 +134,34 @@ internal sealed class WarhammerSlam : MonoBehaviour
         {
             // The debris is a nicety; the shockwave itself already landed.
         }
+    }
+}
+
+/// <summary>What the Warhammer is built from.</summary>
+internal static class WarhammerRecipe
+{
+    internal static void Add(string name, uint id)
+    {
+        var hammer = Lookup<MeleeArchetypeDataBlock>("Hammer");
+        var hammerCategory = Lookup<GearCategoryDataBlock>("MeleeSledgehammer");
+        var sledgehammer = Lookup<PlayerOfflineGearDataBlock>("Sledgehammer"); // Kovac Sledgehammer; BladeStretcher gives it the giant head
+
+        // The hammer's own swing and charge (full damage at 1.8 s). A fully charged blow kills
+        // almost anything short of a tank; taps stay hammer-light.
+        var archetype = Clone(hammer);
+        archetype.ChargedAttackDamage = 500f; // vanilla hammer 20
+        archetype.LightAttackDamage = 6f;     // vanilla hammer 3
+        // Stagger makes an enemy reel: x55 charged (vanilla 1.3), x11 light (vanilla 1). The actual
+        // shove - sliding enemies back - is runtime (ImpactBursts.Shockwave / Knockback).
+        archetype.ChargedStaggerMulti = 55f;
+        archetype.LightStaggerMulti = 11f;
+        archetype.ChargedEnvironmentMulti = 10f; // doors and locks too
+        archetype.CanHitMultipleEnemies = true; // the head is big enough to catch a crowd
+        archetype.AttackSphereRadius = 0.6f;    // vanilla hammer 0.3
+        archetype.CameraDamageRayLength = 2.4f; // vanilla hammer 1.8 - the giant head reaches further
+        archetype.PlayerRunSpeedMultiWhileCharging = 0.5f; // lugging it at the ready slows you down
+
+        MeleeInjector.Register(name, id, archetype, hammerCategory, hammerCategory.persistentID, sledgehammer,
+            "A sledgehammer with a head the size of a crate. Every hit sends enemies reeling, and a full charge leaves nothing standing.");
     }
 }
