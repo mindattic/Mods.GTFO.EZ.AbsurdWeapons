@@ -49,7 +49,7 @@ are written by agents and kept on regeneration; a folder row (ending in `/`) cov
 | `src/GTFO.EZ.AbsurdWeapons/ShrinkBeam.cs` | G.AWPN-T266 | assigned |  |
 | `src/GTFO.EZ.AbsurdWeapons/Sounds.cs` | G.AWPN-T281 | assigned | debt: copies of Shared GameSounds and LoopSoundSet |
 | `src/GTFO.EZ.AbsurdWeapons/SwordTempo.cs` | G.AWPN-T252 | assigned | melee tempo for Katana and Dagger |
-| `src/GTFO.EZ.AbsurdWeapons/TentacleCannon.cs` | G.AWPN-T274 | assigned | fix G.AWPN-T289 and helper move G.AWPN-T284 follow |
+| `src/GTFO.EZ.AbsurdWeapons/TentacleCannon.cs` | G.AWPN-T274 | assigned | an idle lash passes over the dead (G.AWPN-T289); helper move G.AWPN-T284 follows |
 | `src/GTFO.EZ.AbsurdWeapons/TentaclePool.cs` | G.AWPN-T261 | assigned |  |
 | `src/GTFO.EZ.AbsurdWeapons/VictoryBanner.cs` | G.AWPN-T270 | assigned | stale key comments corrected by G.AWPN-T290 |
 | `src/GTFO.EZ.AbsurdWeapons/WarhammerSlam.cs` | G.AWPN-T255 | assigned | fix credit discounted |

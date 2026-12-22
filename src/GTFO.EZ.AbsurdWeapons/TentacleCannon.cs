@@ -445,7 +445,7 @@ internal sealed class TentacleLash : MonoBehaviour
         }
     }
 
-    // The bite: damage and a heavy stagger to the target (or whatever enemy is at the lash's end),
+    // The bite: damage and a heavy stagger to the target (or whatever living enemy is at the lash's end),
     // through its limb nearest the end. Only the shooter's game deals it.
     [HideFromIl2Cpp]
     private void Bite()
@@ -457,8 +457,11 @@ internal sealed class TentacleLash : MonoBehaviour
         {
             foreach (var collider in Physics.OverlapSphere(end, 0.6f, LayerManager.MASK_ENEMY_DAMAGABLE))
             {
-                enemy = collider.GetComponent<Dam_EnemyDamageLimb>()?.m_base?.Owner;
-                if (enemy != null) break;
+                // A corpse still has its colliders: pass over it, or it hides the living and any lock.
+                var near = collider.GetComponent<Dam_EnemyDamageLimb>()?.m_base?.Owner;
+                if (near == null || !near.Alive) continue;
+                enemy = near;
+                break;
             }
         }
         if (enemy == null)
